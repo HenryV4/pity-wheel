@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="uk" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Колесо Фортуни">
+    <title>Колесо Фортуни · Pity System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#152033',
+                            950: '#090d16',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Запобігання випадковому виділенню тексту та pull-to-refresh на мобільних */
+        body {
+            overscroll-behavior-y: contain;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        input {
+            user-select: text;
+        }
+        /* Плавна поява сповіщень */
+        @keyframes popIn {
+            0% { transform: scale(0.9) translateY(10px); opacity: 0; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+        .animate-pop-in {
+            animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        /* Кастомний скролбар для історії */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.5);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(71, 85, 105, 0.6);
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col items-center justify-between font-sans antialiased">
+
+    <!-- Головний контейнер, оптимізований під мобільний екран -->
+    <div class="w-full max-w-md mx-auto px-4 py-5 flex flex-col gap-5 flex-1">
+
+        <!-- Шапка програми -->
+        <header class="flex items-center justify-between bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 shadow-lg backdrop-blur-md">
+            <div>
+                <h1 class="text-lg font-extrabold tracking-tight bg-gradient-to-r from-amber-300 via-orange-400 to-rose-400 bg-clip-text text-transparent">
+                    Колесо Фортуни
+                </h1>
+                <p class="text-xs text-slate-400 font-medium">Система накопичення шансу</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <div class="bg-slate-850 border border-slate-700/70 rounded-xl px-3 py-1.5 text-right">
+                    <span class="block text-[10px] uppercase tracking-wider text-slate-400">Серія промахів</span>
+                    <span id="streakBadge" class="text-sm font-bold text-amber-400">0</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Блок поточного розподілу ймовірностей -->
+        <section class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 shadow-md">
+            <div class="flex justify-between items-end mb-2">
+                <div>
+                    <span class="text-xs text-slate-400 block">Поточний шанс рідкісної події</span>
+                    <div class="flex items-baseline gap-2">
+                        <span id="currentRareText" class="text-2xl font-extrabold text-amber-400">10%</span>
+                        <span id="nextStepHint" class="text-xs font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">
+                            +10% при невдачі
+                        </span>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <span class="text-xs text-slate-400 block">Звичайна подія</span>
+                    <span id="currentCommonText" class="text-lg font-bold text-slate-300">90%</span>
+                </div>
+            </div>
+
+            <!-- Візуальна шкала прогресу -->
+            <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden flex p-0.5 border border-slate-700/50">
+                <div id="rareProgressBar" class="h-full rounded-l-full transition-all duration-500 ease-out" style="width: 10%; background-color: #f59e0b;"></div>
+                <div id="commonProgressBar" class="h-full rounded-r-full transition-all duration-500 ease-out" style="width: 90%; background-color: #3b82f6;"></div>
+            </div>
+        </section>
+
+        <!-- Секція колеса фортуни -->
+        <main class="relative flex flex-col items-center justify-center my-1">
+            <!-- Контейнер для адаптивного Canvas -->
+            <div id="wheelContainer" class="relative w-full max-w-[320px] aspect-square flex items-center justify-center">
+                
+                <!-- Стрілка-вказівник зверху (на 12 годин) -->
+                <div class="absolute -top-3 z-20 drop-shadow-[0_4px_6px_rgba(0,0,0,0.6)] pointer-events-none">
+                    <svg width="36" height="42" viewBox="0 0 36 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M18 40L3.5 14C1.5 10.5 4 6 8 6H28C32 6 34.5 10.5 32.5 14L18 40Z" fill="#f8fafc" stroke="#0f172a" stroke-width="3"/>
+                        <circle cx="18" cy="13" r="4" fill="#0f172a"/>
+                    </svg>
+                </div>
+
+                <!-- Полотно колеса -->
+                <canvas id="wheelCanvas" class="w-full h-full rounded-full shadow-[0_0_40px_rgba(0,0,0,0.65)]"></canvas>
+
+                <!-- Центральна кнопка запуску -->
+                <button id="spinBtn" type="button"
+                    class="absolute z-10 w-20 h-20 rounded-full bg-slate-900 border-4 border-slate-100 text-white font-extrabold text-sm tracking-wider uppercase shadow-[0_0_20px_rgba(0,0,0,0.8)] active:scale-95 transition-all duration-150 flex flex-col items-center justify-center hover:bg-slate-800 disabled:opacity-60 disabled:cursor-not-allowed">
+                    <span>КРУТИТИ</span>
+                </button>
+            </div>
+        </main>
+
+        <!-- Вкладки: Налаштування та Історія -->
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-lg flex-1 flex flex-col">
+            <!-- Перемикач вкладок -->
+            <div class="grid grid-cols-2 border-b border-slate-800 bg-slate-950/50 p-1 gap-1">
+                <button id="tabSettingsBtn" type="button"
+                    class="py-2.5 text-sm font-semibold rounded-xl bg-slate-800 text-white shadow transition-all">
+                    ⚙️ Налаштування
+                </button>
+                <button id="tabHistoryBtn" type="button"
+                    class="py-2.5 text-sm font-semibold rounded-xl text-slate-400 hover:text-slate-200 transition-all">
+                    📜 Історія (<span id="totalSpinsCount">0</span>)
+                </button>
+            </div>
+
+            <!-- Вміст вкладки: Налаштування -->
+            <div id="settingsPanel" class="p-4 flex flex-col gap-4">
+                
+                <!-- Налаштування Рідкісної події -->
+                <div class="bg-slate-950/60 border border-slate-800/80 rounded-xl p-3 flex flex-col gap-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-400">1. Рідкісна подія (Ціль)</span>
+                        <input type="color" id="rareColorInput" value="#f59e0b" title="Колір сектора"
+                            class="w-7 h-7 rounded-lg cursor-pointer bg-transparent border-0">
+                    </div>
+                    <input type="text" id="rareNameInput" maxlength="28" placeholder="Назва рідкісної події"
+                        class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400">
+                    
+                    <div class="grid grid-cols-2 gap-3 mt-1">
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">Базовий шанс (%)</label>
+                            <input type="number" id="baseChanceInput" min="1" max="99" step="1" value="10"
+                                class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm font-semibold text-white focus:outline-none focus:border-amber-400">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">Крок росту (+%)</label>
+                            <input type="number" id="stepChanceInput" min="1" max="90" step="1" value="10"
+                                class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm font-semibold text-emerald-400 focus:outline-none focus:border-emerald-400">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Налаштування Звичайної події -->
+                <div class="bg-slate-950/60 border border-slate-800/80 rounded-xl p-3 flex flex-col gap-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-blue-400">2. Звичайна подія (Інше)</span>
+                        <input type="color" id="commonColorInput" value="#3b82f6" title="Колір сектора"
+                            class="w-7 h-7 rounded-lg cursor-pointer bg-transparent border-0">
+                    </div>
+                    <input type="text" id="commonNameInput" maxlength="28" placeholder="Назва звичайної події"
+                        class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-400">
+                </div>
+
+                <!-- Кнопки дій -->
+                <div class="flex gap-2 pt-1">
+                    <button id="saveSettingsBtn" type="button"
+                        class="flex-1 bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-semibold text-sm py-2.5 px-4 rounded-xl transition shadow">
+                        Зберегти зміни
+                    </button>
+                    <button id="resetProgressBtn" type="button"
+                        class="bg-slate-800 hover:bg-rose-950/80 hover:text-rose-300 border border-slate-700 text-slate-300 font-semibold text-sm py-2.5 px-3.5 rounded-xl transition">
+                        Скинути шанс
+                    </button>
+                </div>
+            </div>
+
+            <!-- Вміст вкладки: Історія -->
+            <div id="historyPanel" class="hidden p-4 flex-col gap-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs text-slate-400">Останні 30 обертів (збережено в пам'яті)</span>
+                    <button id="clearHistoryBtn" type="button" class="text-xs text-rose-400 hover:underline font-medium">
+                        Очистити
+                    </button>
+                </div>
+                <div id="historyList" class="flex flex-col gap-2 max-h-60 overflow-y-auto pr-1">
+                    <!-- Елементи історії додаються динамічно -->
+                    <p class="text-sm text-slate-500 text-center py-6">Ще не було жодного оберту</p>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Модальне вікно результату оберту -->
+    <div id="resultModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl animate-pop-in">
+            <div id="resultIcon" class="w-16 h-16 mx-auto mb-3 rounded-2xl flex items-center justify-center text-3xl shadow-inner">
+                🎉
+            </div>
+            <span id="resultSubtitle" class="text-xs font-bold uppercase tracking-widest text-amber-400 block mb-1">
+                Випала рідкісна подія!
+            </span>
+            <h2 id="resultTitle" class="text-2xl font-extrabold text-white mb-2">
+                Рідкісна подія
+            </h2>
+            <p id="resultDescription" class="text-sm text-slate-300 mb-5 leading-relaxed">
+                Шанс скинуто до базових 10%.
+            </p>
+            <button id="closeModalBtn" type="button"
+                class="w-full py-3 rounded-xl bg-slate-100 text-slate-950 font-bold text-sm hover:bg-white active:scale-[0.98] transition">
+                Чудово, продовжити
+            </button>
+        </div>
+    </div>
+
+    <!-- Кастомне вікно підтвердження (замість confirm()) -->
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-xs w-full p-5 text-center shadow-2xl animate-pop-in">
+            <h3 id="confirmTitle" class="text-lg font-bold text-white mb-2">Підтвердження</h3>
+            <p id="confirmMessage" class="text-sm text-slate-400 mb-5">Ви впевнені?</p>
+            <div class="flex gap-2">
+                <button id="confirmCancelBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-300 font-semibold text-sm">
+                    Скасувати
+                </button>
+                <button id="confirmOkBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white font-semibold text-sm">
+                    Так, виконати
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Тост-сповіщення -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-800 border border-slate-700 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl">
+        Збережено!
+    </div>
+
+    <script>
+        /**
+         * Ключ для збереження стану в localStorage телефону
+         */
+        const STORAGE_KEY = 'pity_fortune_wheel_v1';
+
+        /**
+         * Стан за замовчуванням
+         */
+        const defaultState = {
+            rareName: 'Рідкісна подія',
+            commonName: 'Звичайна подія',
+            rareColor: '#f59e0b',   // Amber 500
+            commonColor: '#3b82f6', // Blue 500
+            baseChance: 10,         // Базова ймовірність рідкісної події (%)
+            stepChance: 10,         // Крок збільшення при промаху (%)
+            currentRareChance: 10,  // Поточний накопичений шанс (%)
+            streak: 0,              // Кількість обертів без рідкісної події
+            totalSpins: 0,          // Загальна кількість обертів
+            history: []             // Масив останніх результатів
+        };
+
+        let state = loadState();
+        let currentRotation = 0; // Поточний кут повороту колеса в радіанах
+        let isSpinning = false;
+        let confirmCallback = null;
+
+        // DOM елементи
+        const canvas = document.getElementById('wheelCanvas');
+        const ctx = canvas.getContext('2d');
+        const spinBtn = document.getElementById('spinBtn');
+
+        /**
+         * Завантаження стану з пам'яті браузера
+         */
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return { ...defaultState };
+                const parsed = JSON.parse(raw);
+                return { ...defaultState, ...parsed };
+            } catch (e) {
+                console.error('Помилка читання localStorage:', e);
+                return { ...defaultState };
+            }
+        }
+
+        /**
+         * Збереження стану в пам'ять браузера
+         */
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.error('Помилка запису в localStorage:', e);
+            }
+        }
+
+        /**
+         * Показ короткого повідомлення внизу екрана
+         */
+        function showToast(text) {
+            const toast = document.getElementById('toast');
+            toast.textContent = text;
+            toast.classList.remove('hidden');
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2200);
+        }
+
+        /**
+         * Відкриття модального вікна підтвердження
+         */
+        function openConfirm(title, message, onConfirm) {
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmMessage').textContent = message;
+            confirmCallback = onConfirm;
+            const modal = document.getElementById('confirmModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfirm() {
+            const modal = document.getElementById('confirmModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            confirmCallback = null;
+        }
+
+        /**
+         * Налаштування високої роздільної здатності Canvas (Retina / мобільні екрани)
+         */
+        function resizeCanvas() {
+            const container = document.getElementById('wheelContainer');
+            const size = container.clientWidth;
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = size * dpr;
+            canvas.height = size * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            drawWheel();
+        }
+
+        /**
+         * Малювання колеса фортуни пропорційно до поточних ймовірностей
+         */
+        function drawWheel() {
+            const container = document.getElementById('wheelContainer');
+            const size = container.clientWidth;
+            const center = size / 2;
+            const radius = center - 6;
+
+            ctx.clearRect(0, 0, size, size);
+
+            const rareRatio = Math.min(100, Math.max(0, state.currentRareChance)) / 100;
+            const commonRatio = 1 - rareRatio;
+
+            const rareAngle = rareRatio * Math.PI * 2;
+            const commonAngle = commonRatio * Math.PI * 2;
+
+            // Початковий кут з урахуванням поточного обертання
+            // Стрілка знаходиться зверху (-Math.PI / 2)
+            let startAngle = currentRotation - Math.PI / 2;
+
+            // 1. Сектор Рідкісної події
+            if (rareRatio > 0) {
+                drawSector(
+                    center,
+                    radius,
+                    startAngle,
+                    startAngle + rareAngle,
+                    state.rareColor,
+                    `${state.rareName} (${state.currentRareChance}%)`,
+                    rareRatio
+                );
+            }
+
+            // 2. Сектор Звичайної події
+            if (commonRatio > 0) {
+                drawSector(
+                    center,
+                    radius,
+                    startAngle + rareAngle,
+                    startAngle + rareAngle + commonAngle,
+                    state.commonColor,
+                    `${state.commonName} (${100 - state.currentRareChance}%)`,
+                    commonRatio
+                );
+            }
+
+            // Зовнішній декоративний обідок
+            ctx.beginPath();
+            ctx.arc(center, center, radius, 0, Math.PI * 2);
+            ctx.lineWidth = 6;
+            ctx.strokeStyle = '#1e293b';
+            ctx.stroke();
+        }
+
+        /**
+         * Малювання окремого сектора та тексту всередині нього
+         */
+        function drawSector(center, radius, startAngle, endAngle, color, label, ratio) {
+            ctx.beginPath();
+            ctx.moveTo(center, center);
+            ctx.arc(center, center, radius, startAngle, endAngle);
+            ctx.closePath();
+            ctx.fillStyle = color;
+            ctx.fill();
+
+            // Лінія розділення секторів, якщо сектор не займає 100%
+            if (ratio < 0.999) {
+                ctx.lineWidth = 2.5;
+                ctx.strokeStyle = '#0f172a';
+                ctx.stroke();
+            }
+
+            // Відображення тексту, якщо сектор достатньо широкий (> 7%)
+            if (ratio >= 0.07) {
+                ctx.save();
+                const midAngle = startAngle + (endAngle - startAngle) / 2;
+                ctx.translate(center, center);
+                ctx.rotate(midAngle);
+
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 13px Inter, sans-serif';
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+                ctx.shadowBlur = 4;
+
+                // Обрізаємо надто довгий текст, щоб не налізав на центральну кнопку
+                const maxTextWidth = radius - 58;
+                let displayText = label;
+                if (ctx.measureText(displayText).width > maxTextWidth) {
+                    while (displayText.length > 3 && ctx.measureText(displayText + '…').width > maxTextWidth) {
+                        displayText = displayText.slice(0, -1);
+                    }
+                    displayText += '…';
+                }
+
+                ctx.fillText(displayText, radius - 16, 0);
+                ctx.restore();
+            }
+        }
+
+        /**
+         * Логіка запуску обертання колеса (Pity System)
+         */
+        function spinWheel() {
+            if (isSpinning) return;
+            isSpinning = true;
+            spinBtn.disabled = true;
+
+            const chanceAtSpin = state.currentRareChance;
+            // Генеруємо випадкове число від 0 до 100
+            const roll = Math.random() * 100;
+            const isRareWin = roll < chanceAtSpin;
+
+            // Обчислюємо цільовий кут, щоб стрілка зверху вказала точно на переможний сектор
+            // Стрілка зверху відповідає куту 0 відносно початку малювання (-Math.PI / 2)
+            const rareArc = (chanceAtSpin / 100) * Math.PI * 2;
+            const commonArc = Math.PI * 2 - rareArc;
+
+            // Додаємо безпечний відступ від країв сектора, щоб стрілка не зупинилась на межі
+            let targetSectorOffset;
+            if (isRareWin) {
+                const margin = Math.min(0.08, rareArc * 0.15);
+                targetSectorOffset = margin + Math.random() * Math.max(0.01, rareArc - margin * 2);
+            } else {
+                const margin = Math.min(0.08, commonArc * 0.15);
+                targetSectorOffset = rareArc + margin + Math.random() * Math.max(0.01, commonArc - margin * 2);
+            }
+
+            // Щоб точка targetSectorOffset опинилась під стрілкою зверху,
+            // фінальний кут (currentRotation mod 2π) має дорівнювати (2π - targetSectorOffset)
+            const twoPi = Math.PI * 2;
+            const desiredMod = (twoPi - (targetSectorOffset % twoPi)) % twoPi;
+            const currentMod = ((currentRotation % twoPi) + twoPi) % twoPi;
+
+            let deltaAngle = desiredMod - currentMod;
+            if (deltaAngle <= 0) deltaAngle += twoPi;
+
+            // Додаємо 5–7 повних обертів для видовищності
+            const extraSpins = (5 + Math.floor(Math.random() * 3)) * twoPi;
+            const totalTargetRotation = currentRotation + extraSpins + deltaAngle;
+
+            const startRotation = currentRotation;
+            const duration = 3600; // 3.6 секунди
+            const startTime = performance.now();
+
+            function animate(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(1, elapsed / duration);
+                // Плавне сповільнення (easeOutQuart)
+                const ease = 1 - Math.pow(1 - progress, 4);
+
+                currentRotation = startRotation + (totalTargetRotation - startRotation) * ease;
+                drawWheel();
+
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    currentRotation = totalTargetRotation % twoPi;
+                    drawWheel();
+                    handleSpinComplete(isRareWin, chanceAtSpin);
+                }
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        /**
+         * Обробка результату після зупинки колеса
+         */
+        function handleSpinComplete(isRareWin, chanceAtSpin) {
+            isSpinning = false;
+            spinBtn.disabled = false;
+            state.totalSpins += 1;
+
+            const nowStr = new Date().toLocaleString('uk-UA', {
+                day: '2-digit',
+                month: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            if (isRareWin) {
+                // Випала рідкісна подія -> скидаємо шанс до базового
+                const previousStreak = state.streak;
+                state.currentRareChance = state.baseChance;
+                state.streak = 0;
+
+                state.history.unshift({
+                    time: nowStr,
+                    name: state.rareName,
+                    isRare: true,
+                    chanceUsed: chanceAtSpin
+                });
+
+                showResultModal(
+                    true,
+                    state.rareName,
+                    `Вітаємо! Подія випала з шансом ${chanceAtSpin}% (після ${previousStreak} промахів). Ймовірність повернулася до базових ${state.baseChance}%.`
+                );
+            } else {
+                // Випала звичайна подія -> збільшуємо шанс рідкісної
+                state.streak += 1;
+                const oldChance = state.currentRareChance;
+                state.currentRareChance = Math.min(100, state.currentRareChance + state.stepChance);
+
+                state.history.unshift({
+                    time: nowStr,
+                    name: state.commonName,
+                    isRare: false,
+                    chanceUsed: chanceAtSpin
+                });
+
+                const diff = state.currentRareChance - oldChance;
+                showResultModal(
+                    false,
+                    state.commonName,
+                    diff > 0
+                        ? `Шанс події «${state.rareName}» зріс на +${diff}% і тепер становить ${state.currentRareChance}%!`
+                        : `Досягнуто максимуму! Наступний оберт гарантовано (100%) принесе рідкісну подію.`
+                );
+            }
+
+            // Зберігаємо тільки останні 30 записів
+            if (state.history.length > 30) {
+                state.history = state.history.slice(0, 30);
+            }
+
+            saveState();
+            updateUI();
+        }
+
+        /**
+         * Показ модального вікна з результатом
+         */
+        function showResultModal(isRare, title, description) {
+            const modal = document.getElementById('resultModal');
+            const icon = document.getElementById('resultIcon');
+            const subtitle = document.getElementById('resultSubtitle');
+            const titleEl = document.getElementById('resultTitle');
+            const descEl = document.getElementById('resultDescription');
+
+            if (isRare) {
+                icon.textContent = '🏆';
+                icon.style.backgroundColor = state.rareColor + '33';
+                subtitle.textContent = 'ВИПАЛА РІДКІСНА ПОДІЯ!';
+                subtitle.style.color = state.rareColor;
+            } else {
+                icon.textContent = '🎲';
+                icon.style.backgroundColor = state.commonColor + '33';
+                subtitle.textContent = 'ЗВИЧАЙНА ПОДІЯ · ШАНС ЗРІС';
+                subtitle.style.color = '#34d399';
+            }
+
+            titleEl.textContent = title;
+            descEl.textContent = description;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        /**
+         * Оновлення всіх текстових індикаторів, прогрес-бару та списку історії
+         */
+        function updateUI() {
+            const rarePct = state.currentRareChance;
+            const commonPct = 100 - rarePct;
+
+            document.getElementById('currentRareText').textContent = `${rarePct}%`;
+            document.getElementById('currentRareText').style.color = state.rareColor;
+            document.getElementById('currentCommonText').textContent = `${commonPct}%`;
+
+            const hintEl = document.getElementById('nextStepHint');
+            if (rarePct >= 100) {
+                hintEl.textContent = 'Гарантований виграш!';
+            } else {
+                hintEl.textContent = `+${state.stepChance}% при невдачі`;
+            }
+
+            const rareBar = document.getElementById('rareProgressBar');
+            const commonBar = document.getElementById('commonProgressBar');
+            rareBar.style.width = `${rarePct}%`;
+            rareBar.style.backgroundColor = state.rareColor;
+            commonBar.style.width = `${commonPct}%`;
+            commonBar.style.backgroundColor = state.commonColor;
+
+            document.getElementById('streakBadge').textContent = state.streak;
+            document.getElementById('totalSpinsCount').textContent = state.totalSpins;
+
+            // Заповнення полів налаштувань
+            document.getElementById('rareNameInput').value = state.rareName;
+            document.getElementById('commonNameInput').value = state.commonName;
+            document.getElementById('rareColorInput').value = state.rareColor;
+            document.getElementById('commonColorInput').value = state.commonColor;
+            document.getElementById('baseChanceInput').value = state.baseChance;
+            document.getElementById('stepChanceInput').value = state.stepChance;
+
+            renderHistory();
+            drawWheel();
+        }
+
+        /**
+         * Рендер списку історії обертів
+         */
+        function renderHistory() {
+            const list = document.getElementById('historyList');
+            if (!state.history.length) {
+                list.innerHTML = '<p class="text-sm text-slate-500 text-center py-6">Ще не було жодного оберту</p>';
+                return;
+            }
+
+            list.innerHTML = state.history.map(item => `
+                <div class="flex items-center justify-between bg-slate-950/70 border ${item.isRare ? 'border-amber-500/40' : 'border-slate-800'} rounded-xl px-3 py-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${item.isRare ? state.rareColor : state.commonColor}"></span>
+                        <div class="truncate">
+                            <p class="text-sm font-semibold ${item.isRare ? 'text-amber-300' : 'text-slate-200'} truncate">${escapeHtml(item.name)}</p>
+                            <span class="text-[11px] text-slate-500">${item.time}</span>
+                        </div>
+                    </div>
+                    <span class="text-xs font-medium px-2 py-0.5 rounded-md bg-slate-900 text-slate-400 shrink-0 ml-2">
+                        шанс ${item.chanceUsed}%
+                    </span>
+                </div>
+            `).join('');
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // Обробники подій UI
+        spinBtn.addEventListener('click', spinWheel);
+
+        document.getElementById('closeModalBtn').addEventListener('click', () => {
+            const modal = document.getElementById('resultModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        });
+
+        // Перемикання вкладок
+        const tabSettingsBtn = document.getElementById('tabSettingsBtn');
+        const tabHistoryBtn = document.getElementById('tabHistoryBtn');
+        const settingsPanel = document.getElementById('settingsPanel');
+        const historyPanel = document.getElementById('historyPanel');
+
+        tabSettingsBtn.addEventListener('click', () => {
+            settingsPanel.classList.remove('hidden');
+            settingsPanel.classList.add('flex');
+            historyPanel.classList.add('hidden');
+            historyPanel.classList.remove('flex');
+
+            tabSettingsBtn.classList.add('bg-slate-800', 'text-white', 'shadow');
+            tabSettingsBtn.classList.remove('text-slate-400');
+            tabHistoryBtn.classList.remove('bg-slate-800', 'text-white', 'shadow');
+            tabHistoryBtn.classList.add('text-slate-400');
+        });
+
+        tabHistoryBtn.addEventListener('click', () => {
+            historyPanel.classList.remove('hidden');
+            historyPanel.classList.add('flex');
+            settingsPanel.classList.add('hidden');
+            settingsPanel.classList.remove('flex');
+
+            tabHistoryBtn.classList.add('bg-slate-800', 'text-white', 'shadow');
+            tabHistoryBtn.classList.remove('text-slate-400');
+            tabSettingsBtn.classList.remove('bg-slate-800', 'text-white', 'shadow');
+            tabSettingsBtn.classList.add('text-slate-400');
+        });
+
+        // Збереження налаштувань
+        document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+            const rareName = document.getElementById('rareNameInput').value.trim() || 'Рідкісна подія';
+            const commonName = document.getElementById('commonNameInput').value.trim() || 'Звичайна подія';
+            const rareColor = document.getElementById('rareColorInput').value;
+            const commonColor = document.getElementById('commonColorInput').value;
+
+            let baseChance = parseInt(document.getElementById('baseChanceInput').value, 10);
+            let stepChance = parseInt(document.getElementById('stepChanceInput').value, 10);
+
+            if (isNaN(baseChance) || baseChance < 1) baseChance = 1;
+            if (baseChance > 99) baseChance = 99;
+            if (isNaN(stepChance) || stepChance < 1) stepChance = 1;
+            if (stepChance > 90) stepChance = 90;
+
+            const baseChanged = state.baseChance !== baseChance;
+
+            state.rareName = rareName;
+            state.commonName = commonName;
+            state.rareColor = rareColor;
+            state.commonColor = commonColor;
+            state.baseChance = baseChance;
+            state.stepChance = stepChance;
+
+            // Якщо базовий шанс змінили і поточний менший за новий базовий — підтягуємо
+            if (baseChanged && state.streak === 0) {
+                state.currentRareChance = baseChance;
+            } else if (state.currentRareChance < baseChance) {
+                state.currentRareChance = baseChance;
+            }
+
+            saveState();
+            updateUI();
+            showToast('Налаштування збережено в памʼять!');
+        });
+
+        // Скидання накопиченого шансу до базового
+        document.getElementById('resetProgressBtn').addEventListener('click', () => {
+            openConfirm(
+                'Скинути накопичений шанс?',
+                `Поточний шанс повернеться до базових ${state.baseChance}%, а серія промахів обнулиться.`,
+                () => {
+                    state.currentRareChance = state.baseChance;
+                    state.streak = 0;
+                    saveState();
+                    updateUI();
+                    showToast('Шанс скинуто до базового');
+                }
+            );
+        });
+
+        // Очищення історії
+        document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+            openConfirm(
+                'Очистити історію?',
+                'Усі записи попередніх обертів буде видалено. Поточний накопичений шанс залишиться.',
+                () => {
+                    state.history = [];
+                    state.totalSpins = 0;
+                    saveState();
+                    updateUI();
+                    showToast('Історію очищено');
+                }
+            );
+        });
+
+        document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirm);
+        document.getElementById('confirmOkBtn').addEventListener('click', () => {
+            if (confirmCallback) confirmCallback();
+            closeConfirm();
+        });
+
+        // Ініціалізація при завантаженні сторінки
+        window.addEventListener('resize', resizeCanvas);
+        window.onload = () => {
+            updateUI();
+            resizeCanvas();
+        };
+    </script>
+</body>
+</html>
