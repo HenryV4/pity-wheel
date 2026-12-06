@@ -1,4 +1,4 @@
-export const STORAGE_KEY = 'edge_roulette_5wheel_v8';
+export const STORAGE_KEY = 'edge_roulette_5wheel_v9';
 
 export const WHEEL_PALETTE = [
     '#0d9488', '#0891b2', '#0284c7', '#2563eb', '#4f46e5',
@@ -42,7 +42,7 @@ export const defaultState = {
     failKeepRatio: 50,
     sprintSeconds: 20,
     cumRuinedWeight: 2,
-    availableMinutes: 45,
+    availableMinutes: 15,
     currentCumChance: 10,
     streak: 0,
     totalSpins: 0,
@@ -53,8 +53,8 @@ export const defaultState = {
     failWeights: { ...defaultFailWeights },
     noCumConfig: JSON.parse(JSON.stringify(defaultNoCumConfig)),
     cumConfig:   JSON.parse(JSON.stringify(defaultCumConfig)),
-    customNoCumItems: [], // [{ id, name, baseBonus, weight, enabled, color }]
-    customCumItems: [],   // [{ id, name, desc, weight, color }]
+    customNoCumItems: [],
+    customCumItems: [],
     chastityTiers: JSON.parse(JSON.stringify(defaultChastityTiers)),
     pendingTask: null,
     pendingSubWheel: null,
