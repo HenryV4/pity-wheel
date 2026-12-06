@@ -3,15 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#0f172a">
+    <meta name="theme-color" content="#090d16">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Колесо Фортуни">
-    <title>Колесо Фортуни · Pity System</title>
+    <meta name="apple-mobile-web-app-title" content="Edge Roulette">
+    <title>Edge Roulette · Customizable Cycle</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -31,29 +31,26 @@
         }
     </script>
     <style>
-        /* Запобігання випадковому виділенню тексту та pull-to-refresh на мобільних */
         body {
             overscroll-behavior-y: contain;
             -webkit-tap-highlight-color: transparent;
             user-select: none;
         }
-        input {
+        input, select {
             user-select: text;
         }
-        /* Плавна поява сповіщень */
         @keyframes popIn {
-            0% { transform: scale(0.9) translateY(10px); opacity: 0; }
+            0% { transform: scale(0.92) translateY(10px); opacity: 0; }
             100% { transform: scale(1) translateY(0); opacity: 1; }
         }
         .animate-pop-in {
-            animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
-        /* Кастомний скролбар для історії */
         ::-webkit-scrollbar {
-            width: 6px;
+            width: 5px;
         }
         ::-webkit-scrollbar-track {
-            background: rgba(15, 23, 42, 0.5);
+            background: rgba(15, 23, 42, 0.4);
         }
         ::-webkit-scrollbar-thumb {
             background: rgba(71, 85, 105, 0.6);
@@ -63,273 +60,414 @@
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col items-center justify-between font-sans antialiased">
 
-    <!-- Головний контейнер, оптимізований під мобільний екран -->
-    <div class="w-full max-w-md mx-auto px-4 py-5 flex flex-col gap-5 flex-1">
+    <div class="w-full max-w-md mx-auto px-4 py-4 flex flex-col gap-4 flex-1">
 
-        <!-- Шапка програми -->
+        <!-- Шапка зі статистикою циклу -->
         <header class="flex items-center justify-between bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 shadow-lg backdrop-blur-md">
             <div>
-                <h1 class="text-lg font-extrabold tracking-tight bg-gradient-to-r from-amber-300 via-orange-400 to-rose-400 bg-clip-text text-transparent">
-                    Колесо Фортуни
+                <h1 class="text-lg font-black tracking-tight bg-gradient-to-r from-amber-300 via-orange-400 to-rose-500 bg-clip-text text-transparent">
+                    Edge Roulette
                 </h1>
-                <p class="text-xs text-slate-400 font-medium">Система накопичення шансу</p>
+                <p class="text-[11px] text-slate-400 font-medium">Довготривалий цикл утримання</p>
             </div>
             <div class="flex items-center gap-2">
-                <div class="bg-slate-850 border border-slate-700/70 rounded-xl px-3 py-1.5 text-right">
-                    <span class="block text-[10px] uppercase tracking-wider text-slate-400">Серія промахів</span>
-                    <span id="streakBadge" class="text-sm font-bold text-amber-400">0</span>
+                <div class="bg-slate-950/80 border border-slate-800 rounded-xl px-2.5 py-1.5 text-center min-w-[60px]">
+                    <span class="block text-[9px] uppercase tracking-wider text-slate-400">Днів</span>
+                    <span id="daysBadge" class="text-sm font-extrabold text-sky-400">0</span>
+                </div>
+                <div class="bg-slate-950/80 border border-slate-800 rounded-xl px-2.5 py-1.5 text-center min-w-[60px]">
+                    <span class="block text-[9px] uppercase tracking-wider text-slate-400">Сесій</span>
+                    <span id="streakBadge" class="text-sm font-extrabold text-amber-400">0</span>
                 </div>
             </div>
         </header>
 
-        <!-- Блок поточного розподілу ймовірностей -->
-        <section class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 shadow-md">
+        <!-- Прогрес-бар накопиченого шансу -->
+        <section class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 shadow-md">
             <div class="flex justify-between items-end mb-2">
                 <div>
-                    <span class="text-xs text-slate-400 block">Поточний шанс рідкісної події</span>
+                    <span class="text-[11px] text-slate-400 block">Шанс на фінал (Cum)</span>
                     <div class="flex items-baseline gap-2">
-                        <span id="currentRareText" class="text-2xl font-extrabold text-amber-400">10%</span>
-                        <span id="nextStepHint" class="text-xs font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">
-                            +10% при невдачі
+                        <span id="currentCumText" class="text-2xl font-black text-amber-400">10%</span>
+                        <span id="nextStepHint" class="text-[11px] font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">
+                            +10%..20% за підхід
                         </span>
                     </div>
                 </div>
                 <div class="text-right">
-                    <span class="text-xs text-slate-400 block">Звичайна подія</span>
-                    <span id="currentCommonText" class="text-lg font-bold text-slate-300">90%</span>
+                    <span class="text-[11px] text-slate-400 block">Утримання</span>
+                    <span id="currentNoCumText" class="text-base font-bold text-slate-300">90%</span>
                 </div>
             </div>
 
-            <!-- Візуальна шкала прогресу -->
-            <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden flex p-0.5 border border-slate-700/50">
-                <div id="rareProgressBar" class="h-full rounded-l-full transition-all duration-500 ease-out" style="width: 10%; background-color: #f59e0b;"></div>
-                <div id="commonProgressBar" class="h-full rounded-r-full transition-all duration-500 ease-out" style="width: 90%; background-color: #3b82f6;"></div>
+            <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden flex p-0.5 border border-slate-700/50">
+                <div id="cumProgressBar" class="h-full rounded-l-full transition-all duration-500 ease-out bg-amber-500" style="width: 10%;"></div>
+                <div id="noCumProgressBar" class="h-full rounded-r-full transition-all duration-500 ease-out bg-blue-500" style="width: 90%;"></div>
             </div>
         </section>
 
-        <!-- Секція колеса фортуни -->
-        <main class="relative flex flex-col items-center justify-center my-1">
-            <!-- Контейнер для адаптивного Canvas -->
-            <div id="wheelContainer" class="relative w-full max-w-[320px] aspect-square flex items-center justify-center">
-                
-                <!-- Стрілка-вказівник зверху (на 12 годин) -->
-                <div class="absolute -top-3 z-20 drop-shadow-[0_4px_6px_rgba(0,0,0,0.6)] pointer-events-none">
-                    <svg width="36" height="42" viewBox="0 0 36 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Блок швидкого вибору доступних іграшок -->
+        <section class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-3">
+            <div class="flex items-center justify-between mb-2 px-0.5">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Зараз під рукою (вкл/викл):</span>
+                <span id="activeToysCount" class="text-[11px] text-slate-500 font-medium">0 активних</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2" id="toysToggleGrid">
+                <button type="button" data-toy="masturbator"
+                    class="toy-toggle flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-semibold transition-all text-left">
+                    <span class="text-base">🔦</span>
+                    <span class="truncate">Мастурбатор</span>
+                </button>
+                <button type="button" data-toy="dildo"
+                    class="toy-toggle flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-semibold transition-all text-left">
+                    <span class="text-base">🍆</span>
+                    <span class="truncate">Дилдо</span>
+                </button>
+                <button type="button" data-toy="chastity"
+                    class="toy-toggle flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-semibold transition-all text-left">
+                    <span class="text-base">🔒</span>
+                    <span class="truncate">Пояс вірності</span>
+                </button>
+                <button type="button" data-toy="urethral"
+                    class="toy-toggle flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-semibold transition-all text-left">
+                    <span class="text-base">🧪</span>
+                    <span class="truncate">Уретра</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Активна картка завдання -->
+        <section id="pendingTaskCard" class="hidden bg-gradient-to-br from-slate-900 to-slate-850 border-2 border-blue-500/40 rounded-2xl p-4 shadow-xl animate-pop-in">
+            <div class="flex items-start justify-between gap-2 mb-2">
+                <div>
+                    <span id="pendingBadge" class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md bg-blue-500/20 text-blue-300 mb-1">
+                        Активне завдання
+                    </span>
+                    <h2 id="pendingTitle" class="text-lg font-extrabold text-white leading-snug">No Cum · Рука</h2>
+                </div>
+                <span id="pendingRewardBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shrink-0">
+                    +10%
+                </span>
+            </div>
+            <p id="pendingDesc" class="text-xs text-slate-300 leading-relaxed mb-4">
+                15 хвилин еджингу до краю, після чого зупиняєшся і йдеш без розрядки.
+            </p>
+            <div class="grid grid-cols-2 gap-2.5">
+                <button id="completeTaskBtn" type="button"
+                    class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white font-bold text-xs transition shadow-md">
+                    ✅ Виконав (Втримався)
+                </button>
+                <button id="failTaskBtn" type="button"
+                    class="py-2.5 px-3 rounded-xl bg-rose-950/90 hover:bg-rose-900 border border-rose-700/60 active:scale-[0.98] text-rose-200 font-bold text-xs transition">
+                    💦 Протік / Зірвався
+                </button>
+            </div>
+        </section>
+
+        <!-- Секція основного колеса фортуни -->
+        <main id="mainWheelSection" class="relative flex flex-col items-center justify-center my-1">
+            <div id="wheelContainer" class="relative w-full max-w-[300px] aspect-square flex items-center justify-center">
+                <div class="absolute -top-3 z-20 drop-shadow-[0_4px_6px_rgba(0,0,0,0.7)] pointer-events-none">
+                    <svg width="34" height="40" viewBox="0 0 36 42" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M18 40L3.5 14C1.5 10.5 4 6 8 6H28C32 6 34.5 10.5 32.5 14L18 40Z" fill="#f8fafc" stroke="#0f172a" stroke-width="3"/>
                         <circle cx="18" cy="13" r="4" fill="#0f172a"/>
                     </svg>
                 </div>
 
-                <!-- Полотно колеса -->
-                <canvas id="wheelCanvas" class="w-full h-full rounded-full shadow-[0_0_40px_rgba(0,0,0,0.65)]"></canvas>
+                <canvas id="wheelCanvas" class="w-full h-full rounded-full shadow-[0_0_40px_rgba(0,0,0,0.75)]"></canvas>
 
-                <!-- Центральна кнопка запуску -->
                 <button id="spinBtn" type="button"
-                    class="absolute z-10 w-20 h-20 rounded-full bg-slate-900 border-4 border-slate-100 text-white font-extrabold text-sm tracking-wider uppercase shadow-[0_0_20px_rgba(0,0,0,0.8)] active:scale-95 transition-all duration-150 flex flex-col items-center justify-center hover:bg-slate-800 disabled:opacity-60 disabled:cursor-not-allowed">
+                    class="absolute z-10 w-20 h-20 rounded-full bg-slate-900 border-4 border-slate-100 text-white font-black text-xs tracking-wider uppercase shadow-[0_0_25px_rgba(0,0,0,0.9)] active:scale-95 transition-all duration-150 flex flex-col items-center justify-center hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed">
                     <span>КРУТИТИ</span>
                 </button>
             </div>
         </main>
 
-        <!-- Вкладки: Налаштування та Історія -->
+        <!-- Вкладки: Журнал та Налаштування -->
         <section class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-lg flex-1 flex flex-col">
-            <!-- Перемикач вкладок -->
             <div class="grid grid-cols-2 border-b border-slate-800 bg-slate-950/50 p-1 gap-1">
+                <button id="tabHistoryBtn" type="button"
+                    class="py-2 text-xs font-bold rounded-xl bg-slate-800 text-white shadow transition-all">
+                    📜 Журнал (<span id="totalSpinsCount">0</span>)
+                </button>
                 <button id="tabSettingsBtn" type="button"
-                    class="py-2.5 text-sm font-semibold rounded-xl bg-slate-800 text-white shadow transition-all">
+                    class="py-2 text-xs font-bold rounded-xl text-slate-400 hover:text-slate-200 transition-all">
                     ⚙️ Налаштування
                 </button>
-                <button id="tabHistoryBtn" type="button"
-                    class="py-2.5 text-sm font-semibold rounded-xl text-slate-400 hover:text-slate-200 transition-all">
-                    📜 Історія (<span id="totalSpinsCount">0</span>)
-                </button>
             </div>
 
-            <!-- Вміст вкладки: Налаштування -->
-            <div id="settingsPanel" class="p-4 flex flex-col gap-4">
-                
-                <!-- Налаштування Рідкісної події -->
-                <div class="bg-slate-950/60 border border-slate-800/80 rounded-xl p-3 flex flex-col gap-2.5">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold uppercase tracking-wider text-amber-400">1. Рідкісна подія (Ціль)</span>
-                        <input type="color" id="rareColorInput" value="#f59e0b" title="Колір сектора"
-                            class="w-7 h-7 rounded-lg cursor-pointer bg-transparent border-0">
-                    </div>
-                    <input type="text" id="rareNameInput" maxlength="28" placeholder="Назва рідкісної події"
-                        class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400">
-                    
-                    <div class="grid grid-cols-2 gap-3 mt-1">
-                        <div>
-                            <label class="block text-[11px] text-slate-400 mb-1">Базовий шанс (%)</label>
-                            <input type="number" id="baseChanceInput" min="1" max="99" step="1" value="10"
-                                class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm font-semibold text-white focus:outline-none focus:border-amber-400">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] text-slate-400 mb-1">Крок росту (+%)</label>
-                            <input type="number" id="stepChanceInput" min="1" max="90" step="1" value="10"
-                                class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm font-semibold text-emerald-400 focus:outline-none focus:border-emerald-400">
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Налаштування Звичайної події -->
-                <div class="bg-slate-950/60 border border-slate-800/80 rounded-xl p-3 flex flex-col gap-2.5">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold uppercase tracking-wider text-blue-400">2. Звичайна подія (Інше)</span>
-                        <input type="color" id="commonColorInput" value="#3b82f6" title="Колір сектора"
-                            class="w-7 h-7 rounded-lg cursor-pointer bg-transparent border-0">
-                    </div>
-                    <input type="text" id="commonNameInput" maxlength="28" placeholder="Назва звичайної події"
-                        class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-400">
-                </div>
-
-                <!-- Кнопки дій -->
-                <div class="flex gap-2 pt-1">
-                    <button id="saveSettingsBtn" type="button"
-                        class="flex-1 bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-semibold text-sm py-2.5 px-4 rounded-xl transition shadow">
-                        Зберегти зміни
-                    </button>
-                    <button id="resetProgressBtn" type="button"
-                        class="bg-slate-800 hover:bg-rose-950/80 hover:text-rose-300 border border-slate-700 text-slate-300 font-semibold text-sm py-2.5 px-3.5 rounded-xl transition">
-                        Скинути шанс
-                    </button>
-                </div>
-            </div>
-
-            <!-- Вміст вкладки: Історія -->
-            <div id="historyPanel" class="hidden p-4 flex-col gap-3">
+            <!-- Вкладка: Історія -->
+            <div id="historyPanel" class="p-3.5 flex flex-col gap-2.5">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs text-slate-400">Останні 30 обертів (збережено в пам'яті)</span>
-                    <button id="clearHistoryBtn" type="button" class="text-xs text-rose-400 hover:underline font-medium">
+                    <span class="text-[11px] text-slate-400">Останні 40 подій циклу</span>
+                    <button id="clearHistoryBtn" type="button" class="text-[11px] text-rose-400 hover:underline font-semibold">
                         Очистити
                     </button>
                 </div>
-                <div id="historyList" class="flex flex-col gap-2 max-h-60 overflow-y-auto pr-1">
-                    <!-- Елементи історії додаються динамічно -->
-                    <p class="text-sm text-slate-500 text-center py-6">Ще не було жодного оберту</p>
+                <div id="historyList" class="flex flex-col gap-2 max-h-64 overflow-y-auto pr-1">
+                    <p class="text-xs text-slate-500 text-center py-6">Ще не було жодного підходу</p>
+                </div>
+            </div>
+
+            <!-- Вкладка: Налаштування (Повний контроль) -->
+            <div id="settingsPanel" class="hidden p-3.5 flex-col gap-3.5 max-h-[460px] overflow-y-auto">
+                
+                <!-- 1. Загальні правила прогресії -->
+                <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 flex flex-col gap-2.5">
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-400">1. Прогресія та штрафи</span>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-1">Базовий Cum (%)</label>
+                            <input type="number" id="baseChanceInput" min="1" max="90"
+                                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-amber-400 focus:outline-none focus:border-amber-400">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-1">Зберігати при зриві (%)</label>
+                            <select id="failKeepRatioInput"
+                                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-bold text-rose-300 focus:outline-none focus:border-rose-400">
+                                <option value="0">0% (Повне скидання)</option>
+                                <option value="25">25% від накопиченого</option>
+                                <option value="50">50% (Половину)</option>
+                                <option value="75">75% (М'який штраф)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Налаштування кожної активності (Час, Бонус +%, Вага) -->
+                <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 flex flex-col gap-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-400">2. Сектори No Cum</span>
+                        <span class="text-[10px] text-slate-500">Час · Бонус · Частота</span>
+                    </div>
+
+                    <!-- Контейнер для динамічних карток налаштувань секторів -->
+                    <div id="sectorSettingsContainer" class="flex flex-col gap-2"></div>
+                </div>
+
+                <!-- 3. Друге колесо (Фінальне) -->
+                <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 flex flex-col gap-2.5">
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-rose-400">3. Друге колесо (Фінал)</span>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-1">Шанс Ruined (%)</label>
+                            <input type="number" id="ruinedWeightInput" min="0" max="85"
+                                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-rose-400 focus:outline-none focus:border-rose-400">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-1">Спринт-таймер (сек)</label>
+                            <input type="number" id="sprintSecondsInput" min="5" max="120"
+                                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-sky-400 focus:outline-none focus:border-sky-400">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Кнопки дій -->
+                <div class="flex flex-col gap-2 pt-1">
+                    <button id="saveSettingsBtn" type="button"
+                        class="w-full bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-bold text-xs py-2.5 px-3 rounded-xl transition shadow">
+                        💾 Зберегти всі налаштування
+                    </button>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="resetDefaultsBtn" type="button"
+                            class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 font-semibold text-[11px] py-2 px-2.5 rounded-xl transition">
+                            Стандартні налаштування
+                        </button>
+                        <button id="resetProgressBtn" type="button"
+                            class="bg-rose-950/70 hover:bg-rose-900/90 border border-rose-800/60 text-rose-200 font-semibold text-[11px] py-2 px-2.5 rounded-xl transition">
+                            Скинути поточний цикл
+                        </button>
+                    </div>
                 </div>
             </div>
         </section>
 
     </div>
 
-    <!-- Модальне вікно результату оберту -->
-    <div id="resultModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
-        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl animate-pop-in">
-            <div id="resultIcon" class="w-16 h-16 mx-auto mb-3 rounded-2xl flex items-center justify-center text-3xl shadow-inner">
-                🎉
-            </div>
-            <span id="resultSubtitle" class="text-xs font-bold uppercase tracking-widest text-amber-400 block mb-1">
-                Випала рідкісна подія!
+    <!-- Модальне вікно ДРУГОГО КОЛЕСА -->
+    <div id="finalWheelModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/90 backdrop-blur-md p-4">
+        <div class="bg-slate-900 border-2 border-amber-500/50 rounded-3xl max-w-sm w-full p-5 text-center shadow-2xl animate-pop-in">
+            <span class="inline-block text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 mb-1">
+                ВИПАВ CUM! ФІНАЛЬНИЙ ЕТАП
             </span>
-            <h2 id="resultTitle" class="text-2xl font-extrabold text-white mb-2">
-                Рідкісна подія
-            </h2>
-            <p id="resultDescription" class="text-sm text-slate-300 mb-5 leading-relaxed">
-                Шанс скинуто до базових 10%.
-            </p>
-            <button id="closeModalBtn" type="button"
-                class="w-full py-3 rounded-xl bg-slate-100 text-slate-950 font-bold text-sm hover:bg-white active:scale-[0.98] transition">
-                Чудово, продовжити
-            </button>
+            <h2 class="text-xl font-black text-white mb-1">Колесо Фіналу</h2>
+            <p class="text-xs text-slate-400 mb-4">Крути, щоб дізнатися умови своєї розрядки</p>
+
+            <div id="finalWheelContainer" class="relative w-60 h-60 mx-auto mb-4 flex items-center justify-center">
+                <div class="absolute -top-2.5 z-20 pointer-events-none">
+                    <svg width="28" height="34" viewBox="0 0 36 42" fill="none">
+                        <path d="M18 40L3.5 14C1.5 10.5 4 6 8 6H28C32 6 34.5 10.5 32.5 14L18 40Z" fill="#fbbf24" stroke="#0f172a" stroke-width="3"/>
+                    </svg>
+                </div>
+                <canvas id="finalWheelCanvas" class="w-full h-full rounded-full shadow-lg"></canvas>
+                <button id="spinFinalBtn" type="button"
+                    class="absolute z-10 w-16 h-16 rounded-full bg-slate-950 border-3 border-amber-400 text-amber-300 font-black text-[10px] uppercase tracking-wider shadow-xl active:scale-95 transition">
+                    ФІНАЛ
+                </button>
+            </div>
+
+            <div id="finalResultBox" class="hidden bg-slate-950 border border-slate-800 rounded-2xl p-3.5 mb-3 text-left">
+                <h3 id="finalResultTitle" class="text-base font-extrabold text-amber-400 mb-1">Full · Рука</h3>
+                <p id="finalResultDesc" class="text-xs text-slate-300 leading-relaxed mb-3">
+                    Повноцінний фінал без обмежень. Шанс скидається до базового.
+                </p>
+                <button id="confirmFinalBtn" type="button"
+                    class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-wider transition">
+                    Завершити цикл
+                </button>
+            </div>
         </div>
     </div>
 
-    <!-- Кастомне вікно підтвердження (замість confirm()) -->
-    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <!-- Модальне вікно підтвердження -->
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4">
         <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-xs w-full p-5 text-center shadow-2xl animate-pop-in">
-            <h3 id="confirmTitle" class="text-lg font-bold text-white mb-2">Підтвердження</h3>
-            <p id="confirmMessage" class="text-sm text-slate-400 mb-5">Ви впевнені?</p>
+            <h3 id="confirmTitle" class="text-base font-bold text-white mb-1.5">Підтвердження</h3>
+            <p id="confirmMessage" class="text-xs text-slate-400 mb-4 leading-relaxed">Ви впевнені?</p>
             <div class="flex gap-2">
-                <button id="confirmCancelBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-300 font-semibold text-sm">
+                <button id="confirmCancelBtn" type="button" class="flex-1 py-2 rounded-xl bg-slate-800 text-slate-300 font-semibold text-xs">
                     Скасувати
                 </button>
-                <button id="confirmOkBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white font-semibold text-sm">
-                    Так, виконати
+                <button id="confirmOkBtn" type="button" class="flex-1 py-2 rounded-xl bg-rose-600 text-white font-semibold text-xs">
+                    Підтвердити
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- Тост-сповіщення -->
-    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-800 border border-slate-700 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl">
+    <!-- Тост -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-800 border border-slate-700 text-white text-xs font-semibold px-4 py-2 rounded-full shadow-xl">
         Збережено!
     </div>
 
     <script>
-        /**
-         * Ключ для збереження стану в localStorage телефону
-         */
-        const STORAGE_KEY = 'pity_fortune_wheel_v1';
+        const STORAGE_KEY = 'edge_roulette_custom_v3';
 
-        /**
-         * Стан за замовчуванням
-         */
+        const defaultSectorsConfig = {
+            hand: {
+                name: '✋ Рука (База)',
+                label: 'No Cum · Рука',
+                duration: 15,
+                unit: 'хв',
+                bonus: 10,
+                weight: 4,
+                color: '#2563eb'
+            },
+            masturbator: {
+                name: '🔦 Мастурбатор',
+                label: 'Мастурбатор',
+                duration: 15,
+                unit: 'хв',
+                bonus: 15,
+                weight: 3,
+                color: '#7c3aed'
+            },
+            dildo: {
+                name: '🍆 Дилдо',
+                label: 'Дилдо',
+                duration: 15,
+                unit: 'хв',
+                bonus: 15,
+                weight: 3,
+                color: '#db2777'
+            },
+            chastity: {
+                name: '🔒 Пояс вірності',
+                label: 'Пояс вірності',
+                duration: 3,
+                unit: 'год',
+                bonus: 20,
+                weight: 2,
+                color: '#0d9488'
+            },
+            urethral: {
+                name: '🧪 Уретра',
+                label: 'Уретра',
+                duration: 15,
+                unit: 'хв',
+                bonus: 20,
+                weight: 2,
+                color: '#4f46e5'
+            }
+        };
+
         const defaultState = {
-            rareName: 'Рідкісна подія',
-            commonName: 'Звичайна подія',
-            rareColor: '#f59e0b',   // Amber 500
-            commonColor: '#3b82f6', // Blue 500
-            baseChance: 10,         // Базова ймовірність рідкісної події (%)
-            stepChance: 10,         // Крок збільшення при промаху (%)
-            currentRareChance: 10,  // Поточний накопичений шанс (%)
-            streak: 0,              // Кількість обертів без рідкісної події
-            totalSpins: 0,          // Загальна кількість обертів
-            history: []             // Масив останніх результатів
+            baseChance: 10,
+            failKeepRatio: 50, // % накопиченого шансу, що залишається при зриві або Ruined
+            ruinedWeight: 25,
+            sprintSeconds: 20,
+            currentCumChance: 10,
+            streak: 0,
+            totalSpins: 0,
+            lastFullTimestamp: Date.now(),
+            toys: {
+                masturbator: true,
+                dildo: false,
+                chastity: false,
+                urethral: false
+            },
+            sectorsConfig: JSON.parse(JSON.stringify(defaultSectorsConfig)),
+            pendingTask: null,
+            pendingFinalSpin: false,
+            history: []
         };
 
         let state = loadState();
-        let currentRotation = 0; // Поточний кут повороту колеса в радіанах
+        let currentRotation = 0;
+        let finalRotation = 0;
         let isSpinning = false;
         let confirmCallback = null;
+        let selectedFinalOutcome = null;
 
-        // DOM елементи
         const canvas = document.getElementById('wheelCanvas');
         const ctx = canvas.getContext('2d');
+        const finalCanvas = document.getElementById('finalWheelCanvas');
+        const finalCtx = finalCanvas.getContext('2d');
         const spinBtn = document.getElementById('spinBtn');
 
-        /**
-         * Завантаження стану з пам'яті браузера
-         */
         function loadState() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
-                if (!raw) return { ...defaultState };
+                if (!raw) return JSON.parse(JSON.stringify(defaultState));
                 const parsed = JSON.parse(raw);
-                return { ...defaultState, ...parsed };
+
+                // Глибоке злиття конфігів секторів, щоб при оновленнях нічого не ламалось
+                const mergedSectors = JSON.parse(JSON.stringify(defaultSectorsConfig));
+                if (parsed.sectorsConfig) {
+                    Object.keys(mergedSectors).forEach(k => {
+                        if (parsed.sectorsConfig[k]) {
+                            mergedSectors[k] = { ...mergedSectors[k], ...parsed.sectorsConfig[k] };
+                        }
+                    });
+                }
+
+                return {
+                    ...JSON.parse(JSON.stringify(defaultState)),
+                    ...parsed,
+                    toys: { ...defaultState.toys, ...(parsed.toys || {}) },
+                    sectorsConfig: mergedSectors
+                };
             } catch (e) {
-                console.error('Помилка читання localStorage:', e);
-                return { ...defaultState };
+                return JSON.parse(JSON.stringify(defaultState));
             }
         }
 
-        /**
-         * Збереження стану в пам'ять браузера
-         */
         function saveState() {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
             } catch (e) {
-                console.error('Помилка запису в localStorage:', e);
+                console.error(e);
             }
         }
 
-        /**
-         * Показ короткого повідомлення внизу екрана
-         */
         function showToast(text) {
             const toast = document.getElementById('toast');
             toast.textContent = text;
             toast.classList.remove('hidden');
             clearTimeout(toast._timer);
-            toast._timer = setTimeout(() => {
-                toast.classList.add('hidden');
-            }, 2200);
+            toast._timer = setTimeout(() => toast.classList.add('hidden'), 2200);
         }
 
-        /**
-         * Відкриття модального вікна підтвердження
-         */
         function openConfirm(title, message, onConfirm) {
             document.getElementById('confirmTitle').textContent = title;
             document.getElementById('confirmMessage').textContent = message;
@@ -346,345 +484,628 @@
             confirmCallback = null;
         }
 
-        /**
-         * Налаштування високої роздільної здатності Canvas (Retina / мобільні екрани)
-         */
-        function resizeCanvas() {
-            const container = document.getElementById('wheelContainer');
-            const size = container.clientWidth;
+        function buildTaskDetails(key, cfg) {
+            const timeStr = `${cfg.duration} ${cfg.unit}`;
+            switch (key) {
+                case 'hand':
+                    return {
+                        title: `No Cum · Рука (${timeStr})`,
+                        desc: `${timeStr} класичного еджингу рукою до самої межі, після чого зупиняєшся і виходиш без розрядки.`
+                    };
+                case 'masturbator':
+                    return {
+                        title: `No Cum · Мастурбатор (${timeStr})`,
+                        desc: `${timeStr} стимуляції у мастурбаторі до краю, але без фіналу. Підвищений бонус за складність.`
+                    };
+                case 'dildo':
+                    return {
+                        title: `No Cum · Дилдо (${timeStr})`,
+                        desc: `${timeStr} роботи з дилдо (окремо hands-free до краю або в комбінації з рукою, без розрядки).`
+                    };
+                case 'chastity':
+                    return {
+                        title: `No Cum · Пояс вірності (${timeStr})`,
+                        desc: `Одягаєш пояс вірності на ${timeStr} без можливості торкатися, щоб збити пік перед наступним підходом.`
+                    };
+                case 'urethral':
+                    return {
+                        title: `No Cum · Уретра (${timeStr})`,
+                        desc: `Спокійна сесія на ${timeStr} зі стерильним девайсом і лубрикантом. Доводиш до краю, дістаєш і завершуєш.`
+                    };
+                default:
+                    return { title: cfg.label, desc: `Тривалість: ${timeStr}` };
+            }
+        }
+
+        function getMainSectors() {
+            const cumChance = Math.min(100, Math.max(0, state.currentCumChance));
+            const noCumPool = 100 - cumChance;
+            const sectors = [];
+
+            if (cumChance > 0) {
+                sectors.push({
+                    id: 'cum',
+                    label: `CUM (${cumChance}%)`,
+                    weight: cumChance,
+                    color: '#f59e0b',
+                    isCum: true
+                });
+            }
+
+            if (noCumPool > 0) {
+                const activeKeys = ['hand'];
+                if (state.toys.masturbator) activeKeys.push('masturbator');
+                if (state.toys.dildo) activeKeys.push('dildo');
+                if (state.toys.chastity) activeKeys.push('chastity');
+                if (state.toys.urethral) activeKeys.push('urethral');
+
+                const subOptions = activeKeys.map(key => {
+                    const cfg = state.sectorsConfig[key];
+                    const details = buildTaskDetails(key, cfg);
+                    return {
+                        id: key,
+                        label: `${cfg.label} (+${cfg.bonus}%)`,
+                        title: details.title,
+                        desc: details.desc,
+                        bonus: cfg.bonus,
+                        color: cfg.color,
+                        relWeight: Math.max(1, cfg.weight)
+                    };
+                });
+
+                const totalRel = subOptions.reduce((acc, s) => acc + s.relWeight, 0);
+                subOptions.forEach(opt => {
+                    sectors.push({
+                        ...opt,
+                        weight: (opt.relWeight / totalRel) * noCumPool,
+                        isCum: false
+                    });
+                });
+            }
+
+            return sectors;
+        }
+
+        function getFinalSectors() {
+            const ruinedW = Math.min(85, Math.max(0, state.ruinedWeight));
+            const fullPool = 100 - ruinedW;
+            const sec = state.sprintSeconds || 20;
+
+            const options = [
+                {
+                    id: 'full_hand',
+                    label: 'Full · Рука',
+                    title: '🏆 Full Оргазм (Рука)',
+                    desc: 'Заслужений повноцінний фінал без обмежень. Після завершення шанс Cum повернеться до базового.',
+                    color: '#10b981',
+                    resetType: 'full',
+                    relWeight: 2.0
+                },
+                {
+                    id: 'full_timer',
+                    label: `Таймер ${sec}с`,
+                    title: `⏱️ Спринт-фінал (${sec} секунд)`,
+                    desc: `Маєш рівно ${sec} секунд від наближення до піку, щоб встигнути повноцінно кінчити.`,
+                    color: '#0ea5e9',
+                    resetType: 'full',
+                    relWeight: 1.0
+                }
+            ];
+
+            if (state.toys.masturbator) {
+                options.push({
+                    id: 'full_masturbator',
+                    label: 'Full · Мастурбатор',
+                    title: '🔥 Джекпот: Мастурбатор',
+                    desc: 'Максимальна нагорода циклу — повноцінний фінал у мастурбаторі!',
+                    color: '#8b5cf6',
+                    resetType: 'full',
+                    relWeight: 1.8
+                });
+            }
+
+            if (state.toys.dildo) {
+                options.push({
+                    id: 'full_dildo',
+                    label: 'Full + Дилдо',
+                    title: '💥 Подвійний фінал (+Простата)',
+                    desc: 'Повноцінний оргазм із використанням дилдо для максимальної інтенсивності.',
+                    color: '#ec4899',
+                    resetType: 'full',
+                    relWeight: 1.4
+                });
+            }
+
+            const totalRel = options.reduce((acc, o) => acc + o.relWeight, 0);
+            const result = options.map(o => ({
+                ...o,
+                weight: (o.relWeight / totalRel) * fullPool
+            }));
+
+            if (ruinedW > 0) {
+                result.push({
+                    id: 'ruined',
+                    label: 'RUINED',
+                    title: '💔 Ruined (Зіпсований фінал)',
+                    desc: `Прибери руку/девайс за секунду до викиду. Оскільки фінал зіпсовано, залишиться ${state.failKeepRatio}% від поточного накопиченого шансу.`,
+                    color: '#e11d48',
+                    resetType: 'partial',
+                    weight: ruinedW
+                });
+            }
+
+            return result;
+        }
+
+        function drawGenericWheel(targetCanvas, targetCtx, sectors, rotationRad, fontSize = 12) {
+            const size = targetCanvas.clientWidth;
+            if (!size) return;
             const dpr = window.devicePixelRatio || 1;
-            canvas.width = size * dpr;
-            canvas.height = size * dpr;
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            drawWheel();
-        }
+            if (targetCanvas.width !== size * dpr) {
+                targetCanvas.width = size * dpr;
+                targetCanvas.height = size * dpr;
+            }
+            targetCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        /**
-         * Малювання колеса фортуни пропорційно до поточних ймовірностей
-         */
-        function drawWheel() {
-            const container = document.getElementById('wheelContainer');
-            const size = container.clientWidth;
             const center = size / 2;
-            const radius = center - 6;
+            const radius = center - 5;
+            targetCtx.clearRect(0, 0, size, size);
 
-            ctx.clearRect(0, 0, size, size);
+            const totalWeight = sectors.reduce((sum, s) => sum + s.weight, 0);
+            let currentAngle = rotationRad - Math.PI / 2;
 
-            const rareRatio = Math.min(100, Math.max(0, state.currentRareChance)) / 100;
-            const commonRatio = 1 - rareRatio;
+            sectors.forEach(sector => {
+                const ratio = sector.weight / totalWeight;
+                const arc = ratio * Math.PI * 2;
+                const endAngle = currentAngle + arc;
 
-            const rareAngle = rareRatio * Math.PI * 2;
-            const commonAngle = commonRatio * Math.PI * 2;
+                targetCtx.beginPath();
+                targetCtx.moveTo(center, center);
+                targetCtx.arc(center, center, radius, currentAngle, endAngle);
+                targetCtx.closePath();
+                targetCtx.fillStyle = sector.color;
+                targetCtx.fill();
 
-            // Початковий кут з урахуванням поточного обертання
-            // Стрілка знаходиться зверху (-Math.PI / 2)
-            let startAngle = currentRotation - Math.PI / 2;
-
-            // 1. Сектор Рідкісної події
-            if (rareRatio > 0) {
-                drawSector(
-                    center,
-                    radius,
-                    startAngle,
-                    startAngle + rareAngle,
-                    state.rareColor,
-                    `${state.rareName} (${state.currentRareChance}%)`,
-                    rareRatio
-                );
-            }
-
-            // 2. Сектор Звичайної події
-            if (commonRatio > 0) {
-                drawSector(
-                    center,
-                    radius,
-                    startAngle + rareAngle,
-                    startAngle + rareAngle + commonAngle,
-                    state.commonColor,
-                    `${state.commonName} (${100 - state.currentRareChance}%)`,
-                    commonRatio
-                );
-            }
-
-            // Зовнішній декоративний обідок
-            ctx.beginPath();
-            ctx.arc(center, center, radius, 0, Math.PI * 2);
-            ctx.lineWidth = 6;
-            ctx.strokeStyle = '#1e293b';
-            ctx.stroke();
-        }
-
-        /**
-         * Малювання окремого сектора та тексту всередині нього
-         */
-        function drawSector(center, radius, startAngle, endAngle, color, label, ratio) {
-            ctx.beginPath();
-            ctx.moveTo(center, center);
-            ctx.arc(center, center, radius, startAngle, endAngle);
-            ctx.closePath();
-            ctx.fillStyle = color;
-            ctx.fill();
-
-            // Лінія розділення секторів, якщо сектор не займає 100%
-            if (ratio < 0.999) {
-                ctx.lineWidth = 2.5;
-                ctx.strokeStyle = '#0f172a';
-                ctx.stroke();
-            }
-
-            // Відображення тексту, якщо сектор достатньо широкий (> 7%)
-            if (ratio >= 0.07) {
-                ctx.save();
-                const midAngle = startAngle + (endAngle - startAngle) / 2;
-                ctx.translate(center, center);
-                ctx.rotate(midAngle);
-
-                ctx.textAlign = 'right';
-                ctx.textBaseline = 'middle';
-                ctx.fillStyle = '#ffffff';
-                ctx.font = 'bold 13px Inter, sans-serif';
-                ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
-                ctx.shadowBlur = 4;
-
-                // Обрізаємо надто довгий текст, щоб не налізав на центральну кнопку
-                const maxTextWidth = radius - 58;
-                let displayText = label;
-                if (ctx.measureText(displayText).width > maxTextWidth) {
-                    while (displayText.length > 3 && ctx.measureText(displayText + '…').width > maxTextWidth) {
-                        displayText = displayText.slice(0, -1);
-                    }
-                    displayText += '…';
+                if (ratio < 0.999) {
+                    targetCtx.lineWidth = 2;
+                    targetCtx.strokeStyle = '#090d16';
+                    targetCtx.stroke();
                 }
 
-                ctx.fillText(displayText, radius - 16, 0);
-                ctx.restore();
-            }
+                if (ratio >= 0.06) {
+                    targetCtx.save();
+                    const midAngle = currentAngle + arc / 2;
+                    targetCtx.translate(center, center);
+                    targetCtx.rotate(midAngle);
+
+                    targetCtx.textAlign = 'right';
+                    targetCtx.textBaseline = 'middle';
+                    targetCtx.fillStyle = '#ffffff';
+                    targetCtx.font = `800 ${fontSize}px Inter, sans-serif`;
+                    targetCtx.shadowColor = 'rgba(0, 0, 0, 0.75)';
+                    targetCtx.shadowBlur = 4;
+
+                    const maxTextWidth = radius - 52;
+                    let text = sector.label;
+                    if (targetCtx.measureText(text).width > maxTextWidth) {
+                        while (text.length > 3 && targetCtx.measureText(text + '…').width > maxTextWidth) {
+                            text = text.slice(0, -1);
+                        }
+                        text += '…';
+                    }
+                    targetCtx.fillText(text, radius - 14, 0);
+                    targetCtx.restore();
+                }
+
+                currentAngle = endAngle;
+            });
+
+            targetCtx.beginPath();
+            targetCtx.arc(center, center, radius, 0, Math.PI * 2);
+            targetCtx.lineWidth = 5;
+            targetCtx.strokeStyle = '#1e293b';
+            targetCtx.stroke();
         }
 
-        /**
-         * Логіка запуску обертання колеса (Pity System)
-         */
-        function spinWheel() {
-            if (isSpinning) return;
+        function spinMainWheel() {
+            if (isSpinning || state.pendingTask) return;
             isSpinning = true;
             spinBtn.disabled = true;
 
-            const chanceAtSpin = state.currentRareChance;
-            // Генеруємо випадкове число від 0 до 100
-            const roll = Math.random() * 100;
-            const isRareWin = roll < chanceAtSpin;
+            const sectors = getMainSectors();
+            const totalWeight = sectors.reduce((s, x) => s + x.weight, 0);
+            const roll = Math.random() * totalWeight;
 
-            // Обчислюємо цільовий кут, щоб стрілка зверху вказала точно на переможний сектор
-            // Стрілка зверху відповідає куту 0 відносно початку малювання (-Math.PI / 2)
-            const rareArc = (chanceAtSpin / 100) * Math.PI * 2;
-            const commonArc = Math.PI * 2 - rareArc;
+            let acc = 0;
+            let chosen = sectors[0];
+            let sectorStartRatio = 0;
+            let sectorSpanRatio = 0;
 
-            // Додаємо безпечний відступ від країв сектора, щоб стрілка не зупинилась на межі
-            let targetSectorOffset;
-            if (isRareWin) {
-                const margin = Math.min(0.08, rareArc * 0.15);
-                targetSectorOffset = margin + Math.random() * Math.max(0.01, rareArc - margin * 2);
-            } else {
-                const margin = Math.min(0.08, commonArc * 0.15);
-                targetSectorOffset = rareArc + margin + Math.random() * Math.max(0.01, commonArc - margin * 2);
+            for (const s of sectors) {
+                const startR = acc / totalWeight;
+                acc += s.weight;
+                const endR = acc / totalWeight;
+                if (roll <= acc) {
+                    chosen = s;
+                    sectorStartRatio = startR;
+                    sectorSpanRatio = endR - startR;
+                    break;
+                }
             }
 
-            // Щоб точка targetSectorOffset опинилась під стрілкою зверху,
-            // фінальний кут (currentRotation mod 2π) має дорівнювати (2π - targetSectorOffset)
             const twoPi = Math.PI * 2;
-            const desiredMod = (twoPi - (targetSectorOffset % twoPi)) % twoPi;
+            const startArc = sectorStartRatio * twoPi;
+            const spanArc = sectorSpanRatio * twoPi;
+            const margin = Math.min(0.06, spanArc * 0.15);
+            const targetOffset = startArc + margin + Math.random() * Math.max(0.01, spanArc - margin * 2);
+
+            const desiredMod = (twoPi - (targetOffset % twoPi)) % twoPi;
             const currentMod = ((currentRotation % twoPi) + twoPi) % twoPi;
+            let delta = desiredMod - currentMod;
+            if (delta <= 0) delta += twoPi;
 
-            let deltaAngle = desiredMod - currentMod;
-            if (deltaAngle <= 0) deltaAngle += twoPi;
-
-            // Додаємо 5–7 повних обертів для видовищності
-            const extraSpins = (5 + Math.floor(Math.random() * 3)) * twoPi;
-            const totalTargetRotation = currentRotation + extraSpins + deltaAngle;
-
-            const startRotation = currentRotation;
-            const duration = 3600; // 3.6 секунди
+            const totalTarget = currentRotation + (5 + Math.floor(Math.random() * 3)) * twoPi + delta;
+            const startRot = currentRotation;
+            const duration = 3400;
             const startTime = performance.now();
 
             function animate(now) {
-                const elapsed = now - startTime;
-                const progress = Math.min(1, elapsed / duration);
-                // Плавне сповільнення (easeOutQuart)
+                const progress = Math.min(1, (now - startTime) / duration);
                 const ease = 1 - Math.pow(1 - progress, 4);
-
-                currentRotation = startRotation + (totalTargetRotation - startRotation) * ease;
-                drawWheel();
+                currentRotation = startRot + (totalTarget - startRot) * ease;
+                drawGenericWheel(canvas, ctx, sectors, currentRotation, 11);
 
                 if (progress < 1) {
                     requestAnimationFrame(animate);
                 } else {
-                    currentRotation = totalTargetRotation % twoPi;
-                    drawWheel();
-                    handleSpinComplete(isRareWin, chanceAtSpin);
+                    currentRotation = totalTarget % twoPi;
+                    isSpinning = false;
+                    spinBtn.disabled = false;
+                    onMainSpinFinished(chosen);
                 }
             }
 
             requestAnimationFrame(animate);
         }
 
-        /**
-         * Обробка результату після зупинки колеса
-         */
-        function handleSpinComplete(isRareWin, chanceAtSpin) {
-            isSpinning = false;
-            spinBtn.disabled = false;
+        function onMainSpinFinished(sector) {
             state.totalSpins += 1;
 
+            if (sector.isCum) {
+                state.pendingFinalSpin = true;
+                saveState();
+                updateUI();
+                openFinalWheelModal();
+            } else {
+                state.pendingTask = {
+                    id: sector.id,
+                    title: sector.title,
+                    desc: sector.desc,
+                    bonus: sector.bonus,
+                    chanceAtSpin: state.currentCumChance
+                };
+                saveState();
+                updateUI();
+            }
+        }
+
+        function calcReducedChance(current) {
+            const kept = Math.round(current * (state.failKeepRatio / 100));
+            return Math.max(state.baseChance, kept);
+        }
+
+        document.getElementById('completeTaskBtn').addEventListener('click', () => {
+            if (!state.pendingTask) return;
+            const task = state.pendingTask;
+            const oldChance = state.currentCumChance;
+            state.currentCumChance = Math.min(100, state.currentCumChance + task.bonus);
+            state.streak += 1;
+
+            addHistoryEntry({
+                title: `${task.title} · Виконано`,
+                tag: `+${state.currentCumChance - oldChance}% → ${state.currentCumChance}%`,
+                type: 'success'
+            });
+
+            state.pendingTask = null;
+            saveState();
+            updateUI();
+            showToast(`Втримався! Шанс Cum тепер ${state.currentCumChance}%`);
+        });
+
+        document.getElementById('failTaskBtn').addEventListener('click', () => {
+            if (!state.pendingTask) return;
+            const task = state.pendingTask;
+            const nextChance = calcReducedChance(state.currentCumChance);
+            const chastityCfg = state.sectorsConfig.chastity;
+            const chastityNote = state.toys.chastity
+                ? ` Оскільки увімкнений пояс вірності — одягни його на штрафні ${chastityCfg.duration} ${chastityCfg.unit}!`
+                : '';
+
+            openConfirm(
+                'Зафіксувати втрату контролю?',
+                `Шанс Cum зміниться з ${state.currentCumChance}% до ${nextChance}% (зберігається ${state.failKeepRatio}%).${chastityNote}`,
+                () => {
+                    state.currentCumChance = nextChance;
+                    state.streak += 1;
+
+                    addHistoryEntry({
+                        title: `💦 Зрив: ${task.title}`,
+                        tag: `Штраф → ${nextChance}%`,
+                        type: 'fail'
+                    });
+
+                    state.pendingTask = null;
+                    saveState();
+                    updateUI();
+                    showToast(`Записано як зрив. Шанс тепер ${nextChance}%`);
+                }
+            );
+        });
+
+        function openFinalWheelModal() {
+            const modal = document.getElementById('finalWheelModal');
+            document.getElementById('finalResultBox').classList.add('hidden');
+            document.getElementById('spinFinalBtn').disabled = false;
+            selectedFinalOutcome = null;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            const sectors = getFinalSectors();
+            drawGenericWheel(finalCanvas, finalCtx, sectors, finalRotation, 11);
+        }
+
+        document.getElementById('spinFinalBtn').addEventListener('click', () => {
+            if (isSpinning) return;
+            isSpinning = true;
+            const btn = document.getElementById('spinFinalBtn');
+            btn.disabled = true;
+
+            const sectors = getFinalSectors();
+            const totalWeight = sectors.reduce((s, x) => s + x.weight, 0);
+            const roll = Math.random() * totalWeight;
+
+            let acc = 0;
+            let chosen = sectors[0];
+            let startR = 0;
+            let spanR = 0;
+
+            for (const s of sectors) {
+                const sR = acc / totalWeight;
+                acc += s.weight;
+                const eR = acc / totalWeight;
+                if (roll <= acc) {
+                    chosen = s;
+                    startR = sR;
+                    spanR = eR - sR;
+                    break;
+                }
+            }
+
+            const twoPi = Math.PI * 2;
+            const startArc = startR * twoPi;
+            const spanArc = spanR * twoPi;
+            const margin = Math.min(0.06, spanArc * 0.15);
+            const targetOffset = startArc + margin + Math.random() * Math.max(0.01, spanArc - margin * 2);
+
+            const desiredMod = (twoPi - (targetOffset % twoPi)) % twoPi;
+            const currentMod = ((finalRotation % twoPi) + twoPi) % twoPi;
+            let delta = desiredMod - currentMod;
+            if (delta <= 0) delta += twoPi;
+
+            const totalTarget = finalRotation + 6 * twoPi + delta;
+            const startRot = finalRotation;
+            const duration = 3200;
+            const startTime = performance.now();
+
+            function animate(now) {
+                const progress = Math.min(1, (now - startTime) / duration);
+                const ease = 1 - Math.pow(1 - progress, 4);
+                finalRotation = startRot + (totalTarget - startRot) * ease;
+                drawGenericWheel(finalCanvas, finalCtx, sectors, finalRotation, 11);
+
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    finalRotation = totalTarget % twoPi;
+                    isSpinning = false;
+                    selectedFinalOutcome = chosen;
+
+                    document.getElementById('finalResultTitle').textContent = chosen.title;
+                    document.getElementById('finalResultTitle').style.color = chosen.color;
+                    document.getElementById('finalResultDesc').textContent = chosen.desc;
+                    document.getElementById('finalResultBox').classList.remove('hidden');
+                }
+            }
+
+            requestAnimationFrame(animate);
+        });
+
+        document.getElementById('confirmFinalBtn').addEventListener('click', () => {
+            if (!selectedFinalOutcome) return;
+            const usedChance = state.currentCumChance;
+            const prevStreak = state.streak;
+
+            if (selectedFinalOutcome.resetType === 'full') {
+                state.currentCumChance = state.baseChance;
+                state.streak = 0;
+                state.lastFullTimestamp = Date.now();
+
+                addHistoryEntry({
+                    title: `${selectedFinalOutcome.title} (${prevStreak} сесій)`,
+                    tag: `На ${usedChance}% → Скинуто до ${state.baseChance}%`,
+                    type: 'cum'
+                });
+            } else {
+                const nextChance = calcReducedChance(state.currentCumChance);
+                state.currentCumChance = nextChance;
+
+                addHistoryEntry({
+                    title: `${selectedFinalOutcome.title}`,
+                    tag: `На ${usedChance}% → Залишок ${nextChance}%`,
+                    type: 'fail'
+                });
+            }
+
+            state.pendingFinalSpin = false;
+            selectedFinalOutcome = null;
+            document.getElementById('finalWheelModal').classList.add('hidden');
+            document.getElementById('finalWheelModal').classList.remove('flex');
+
+            saveState();
+            updateUI();
+        });
+
+        function addHistoryEntry({ title, tag, type }) {
             const nowStr = new Date().toLocaleString('uk-UA', {
                 day: '2-digit',
                 month: '2-digit',
                 hour: '2-digit',
                 minute: '2-digit'
             });
-
-            if (isRareWin) {
-                // Випала рідкісна подія -> скидаємо шанс до базового
-                const previousStreak = state.streak;
-                state.currentRareChance = state.baseChance;
-                state.streak = 0;
-
-                state.history.unshift({
-                    time: nowStr,
-                    name: state.rareName,
-                    isRare: true,
-                    chanceUsed: chanceAtSpin
-                });
-
-                showResultModal(
-                    true,
-                    state.rareName,
-                    `Вітаємо! Подія випала з шансом ${chanceAtSpin}% (після ${previousStreak} промахів). Ймовірність повернулася до базових ${state.baseChance}%.`
-                );
-            } else {
-                // Випала звичайна подія -> збільшуємо шанс рідкісної
-                state.streak += 1;
-                const oldChance = state.currentRareChance;
-                state.currentRareChance = Math.min(100, state.currentRareChance + state.stepChance);
-
-                state.history.unshift({
-                    time: nowStr,
-                    name: state.commonName,
-                    isRare: false,
-                    chanceUsed: chanceAtSpin
-                });
-
-                const diff = state.currentRareChance - oldChance;
-                showResultModal(
-                    false,
-                    state.commonName,
-                    diff > 0
-                        ? `Шанс події «${state.rareName}» зріс на +${diff}% і тепер становить ${state.currentRareChance}%!`
-                        : `Досягнуто максимуму! Наступний оберт гарантовано (100%) принесе рідкісну подію.`
-                );
-            }
-
-            // Зберігаємо тільки останні 30 записів
-            if (state.history.length > 30) {
-                state.history = state.history.slice(0, 30);
-            }
-
-            saveState();
-            updateUI();
+            state.history.unshift({ time: nowStr, title, tag, type });
+            if (state.history.length > 40) state.history = state.history.slice(0, 40);
         }
 
         /**
-         * Показ модального вікна з результатом
+         * Рендер карток налаштувань для кожного сектора (Час, Бонус, Вага)
          */
-        function showResultModal(isRare, title, description) {
-            const modal = document.getElementById('resultModal');
-            const icon = document.getElementById('resultIcon');
-            const subtitle = document.getElementById('resultSubtitle');
-            const titleEl = document.getElementById('resultTitle');
-            const descEl = document.getElementById('resultDescription');
+        function renderSectorSettings() {
+            const container = document.getElementById('sectorSettingsContainer');
+            const keys = ['hand', 'masturbator', 'dildo', 'chastity', 'urethral'];
 
-            if (isRare) {
-                icon.textContent = '🏆';
-                icon.style.backgroundColor = state.rareColor + '33';
-                subtitle.textContent = 'ВИПАЛА РІДКІСНА ПОДІЯ!';
-                subtitle.style.color = state.rareColor;
-            } else {
-                icon.textContent = '🎲';
-                icon.style.backgroundColor = state.commonColor + '33';
-                subtitle.textContent = 'ЗВИЧАЙНА ПОДІЯ · ШАНС ЗРІС';
-                subtitle.style.color = '#34d399';
-            }
-
-            titleEl.textContent = title;
-            descEl.textContent = description;
-
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
+            container.innerHTML = keys.map(key => {
+                const cfg = state.sectorsConfig[key];
+                return `
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full inline-block" style="background-color: ${cfg.color}"></span>
+                                ${escapeHtml(cfg.name)}
+                            </span>
+                            <span class="text-[10px] text-slate-500">одиниця: ${cfg.unit}</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div>
+                                <label class="block text-[9px] uppercase text-slate-400 mb-0.5">Час (${cfg.unit})</label>
+                                <input type="number" data-sec-key="${key}" data-field="duration" min="1" max="999" value="${cfg.duration}"
+                                    class="sec-cfg-input w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-white focus:outline-none focus:border-sky-400">
+                            </div>
+                            <div>
+                                <label class="block text-[9px] uppercase text-slate-400 mb-0.5">Бонус (+%)</label>
+                                <input type="number" data-sec-key="${key}" data-field="bonus" min="1" max="100" value="${cfg.bonus}"
+                                    class="sec-cfg-input w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-emerald-400 focus:outline-none focus:border-emerald-400">
+                            </div>
+                            <div>
+                                <label class="block text-[9px] uppercase text-slate-400 mb-0.5">Вага (1-10)</label>
+                                <input type="number" data-sec-key="${key}" data-field="weight" min="1" max="10" value="${cfg.weight}"
+                                    class="sec-cfg-input w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-amber-300 focus:outline-none focus:border-amber-400">
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
         }
 
-        /**
-         * Оновлення всіх текстових індикаторів, прогрес-бару та списку історії
-         */
         function updateUI() {
-            const rarePct = state.currentRareChance;
-            const commonPct = 100 - rarePct;
+            const cumPct = state.currentCumChance;
+            const noCumPct = 100 - cumPct;
 
-            document.getElementById('currentRareText').textContent = `${rarePct}%`;
-            document.getElementById('currentRareText').style.color = state.rareColor;
-            document.getElementById('currentCommonText').textContent = `${commonPct}%`;
+            document.getElementById('currentCumText').textContent = `${cumPct}%`;
+            document.getElementById('currentNoCumText').textContent = `${noCumPct}%`;
+            document.getElementById('cumProgressBar').style.width = `${cumPct}%`;
+            document.getElementById('noCumProgressBar').style.width = `${noCumPct}%`;
 
-            const hintEl = document.getElementById('nextStepHint');
-            if (rarePct >= 100) {
-                hintEl.textContent = 'Гарантований виграш!';
+            // Підказка діапазону бонусів з активних секторів
+            const mainSectors = getMainSectors().filter(s => !s.isCum);
+            if (mainSectors.length > 0 && cumPct < 100) {
+                const bonuses = mainSectors.map(s => s.bonus);
+                const minB = Math.min(...bonuses);
+                const maxB = Math.max(...bonuses);
+                document.getElementById('nextStepHint').textContent =
+                    minB === maxB ? `+${minB}% за підхід` : `+${minB}%..+${maxB}% за підхід`;
             } else {
-                hintEl.textContent = `+${state.stepChance}% при невдачі`;
+                document.getElementById('nextStepHint').textContent = '100% гарантія!';
             }
 
-            const rareBar = document.getElementById('rareProgressBar');
-            const commonBar = document.getElementById('commonProgressBar');
-            rareBar.style.width = `${rarePct}%`;
-            rareBar.style.backgroundColor = state.rareColor;
-            commonBar.style.width = `${commonPct}%`;
-            commonBar.style.backgroundColor = state.commonColor;
-
+            const daysPassed = Math.max(0, Math.floor((Date.now() - state.lastFullTimestamp) / (1000 * 60 * 60 * 24)));
+            document.getElementById('daysBadge').textContent = daysPassed;
             document.getElementById('streakBadge').textContent = state.streak;
             document.getElementById('totalSpinsCount').textContent = state.totalSpins;
 
+            let activeCount = 0;
+            document.querySelectorAll('.toy-toggle').forEach(btn => {
+                const key = btn.dataset.toy;
+                const active = !!state.toys[key];
+                if (active) {
+                    activeCount++;
+                    btn.className = 'toy-toggle flex items-center gap-2 px-3 py-2 rounded-xl border border-amber-500/60 bg-amber-500/15 text-amber-200 text-xs font-bold transition-all text-left shadow-sm';
+                } else {
+                    btn.className = 'toy-toggle flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-800 bg-slate-950/60 text-slate-500 text-xs font-medium transition-all text-left hover:border-slate-700';
+                }
+            });
+            document.getElementById('activeToysCount').textContent = `${activeCount} з 4 активні`;
+
+            const taskCard = document.getElementById('pendingTaskCard');
+            const wheelSection = document.getElementById('mainWheelSection');
+
+            if (state.pendingTask) {
+                taskCard.classList.remove('hidden');
+                wheelSection.classList.add('opacity-40', 'pointer-events-none');
+                document.getElementById('pendingTitle').textContent = state.pendingTask.title;
+                document.getElementById('pendingDesc').textContent = state.pendingTask.desc;
+                document.getElementById('pendingRewardBadge').textContent = `+${state.pendingTask.bonus}%`;
+            } else {
+                taskCard.classList.add('hidden');
+                wheelSection.classList.remove('opacity-40', 'pointer-events-none');
+            }
+
             // Заповнення полів налаштувань
-            document.getElementById('rareNameInput').value = state.rareName;
-            document.getElementById('commonNameInput').value = state.commonName;
-            document.getElementById('rareColorInput').value = state.rareColor;
-            document.getElementById('commonColorInput').value = state.commonColor;
             document.getElementById('baseChanceInput').value = state.baseChance;
-            document.getElementById('stepChanceInput').value = state.stepChance;
+            document.getElementById('failKeepRatioInput').value = String(state.failKeepRatio);
+            document.getElementById('ruinedWeightInput').value = state.ruinedWeight;
+            document.getElementById('sprintSecondsInput').value = state.sprintSeconds;
+            renderSectorSettings();
 
             renderHistory();
-            drawWheel();
+            drawGenericWheel(canvas, ctx, getMainSectors(), currentRotation, 11);
+
+            if (state.pendingFinalSpin) {
+                openFinalWheelModal();
+            }
         }
 
-        /**
-         * Рендер списку історії обертів
-         */
         function renderHistory() {
             const list = document.getElementById('historyList');
             if (!state.history.length) {
-                list.innerHTML = '<p class="text-sm text-slate-500 text-center py-6">Ще не було жодного оберту</p>';
+                list.innerHTML = '<p class="text-xs text-slate-500 text-center py-6">Ще не було жодного підходу</p>';
                 return;
             }
 
-            list.innerHTML = state.history.map(item => `
-                <div class="flex items-center justify-between bg-slate-950/70 border ${item.isRare ? 'border-amber-500/40' : 'border-slate-800'} rounded-xl px-3 py-2">
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${item.isRare ? state.rareColor : state.commonColor}"></span>
-                        <div class="truncate">
-                            <p class="text-sm font-semibold ${item.isRare ? 'text-amber-300' : 'text-slate-200'} truncate">${escapeHtml(item.name)}</p>
-                            <span class="text-[11px] text-slate-500">${item.time}</span>
+            list.innerHTML = state.history.map(item => {
+                let borderClass = 'border-slate-800';
+                let titleClass = 'text-slate-200';
+                if (item.type === 'cum') {
+                    borderClass = 'border-amber-500/50 bg-amber-500/5';
+                    titleClass = 'text-amber-300';
+                } else if (item.type === 'fail') {
+                    borderClass = 'border-rose-500/40 bg-rose-500/5';
+                    titleClass = 'text-rose-300';
+                }
+
+                return `
+                    <div class="flex items-center justify-between bg-slate-950/70 border ${borderClass} rounded-xl px-3 py-2 gap-2">
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold ${titleClass} truncate">${escapeHtml(item.title)}</p>
+                            <span class="text-[10px] text-slate-500">${item.time}</span>
                         </div>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-900 text-slate-300 border border-slate-800 shrink-0">
+                            ${escapeHtml(item.tag)}
+                        </span>
                     </div>
-                    <span class="text-xs font-medium px-2 py-0.5 rounded-md bg-slate-900 text-slate-400 shrink-0 ml-2">
-                        шанс ${item.chanceUsed}%
-                    </span>
-                </div>
-            `).join('');
+                `;
+            }).join('');
         }
 
         function escapeHtml(str) {
@@ -693,109 +1114,122 @@
             return div.innerHTML;
         }
 
-        // Обробники подій UI
-        spinBtn.addEventListener('click', spinWheel);
-
-        document.getElementById('closeModalBtn').addEventListener('click', () => {
-            const modal = document.getElementById('resultModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+        document.querySelectorAll('.toy-toggle').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (isSpinning) return;
+                const key = btn.dataset.toy;
+                state.toys[key] = !state.toys[key];
+                saveState();
+                updateUI();
+            });
         });
 
-        // Перемикання вкладок
-        const tabSettingsBtn = document.getElementById('tabSettingsBtn');
+        spinBtn.addEventListener('click', spinMainWheel);
+
         const tabHistoryBtn = document.getElementById('tabHistoryBtn');
-        const settingsPanel = document.getElementById('settingsPanel');
+        const tabSettingsBtn = document.getElementById('tabSettingsBtn');
         const historyPanel = document.getElementById('historyPanel');
-
-        tabSettingsBtn.addEventListener('click', () => {
-            settingsPanel.classList.remove('hidden');
-            settingsPanel.classList.add('flex');
-            historyPanel.classList.add('hidden');
-            historyPanel.classList.remove('flex');
-
-            tabSettingsBtn.classList.add('bg-slate-800', 'text-white', 'shadow');
-            tabSettingsBtn.classList.remove('text-slate-400');
-            tabHistoryBtn.classList.remove('bg-slate-800', 'text-white', 'shadow');
-            tabHistoryBtn.classList.add('text-slate-400');
-        });
+        const settingsPanel = document.getElementById('settingsPanel');
 
         tabHistoryBtn.addEventListener('click', () => {
             historyPanel.classList.remove('hidden');
             historyPanel.classList.add('flex');
             settingsPanel.classList.add('hidden');
             settingsPanel.classList.remove('flex');
-
             tabHistoryBtn.classList.add('bg-slate-800', 'text-white', 'shadow');
             tabHistoryBtn.classList.remove('text-slate-400');
             tabSettingsBtn.classList.remove('bg-slate-800', 'text-white', 'shadow');
             tabSettingsBtn.classList.add('text-slate-400');
         });
 
-        // Збереження налаштувань
+        tabSettingsBtn.addEventListener('click', () => {
+            settingsPanel.classList.remove('hidden');
+            settingsPanel.classList.add('flex');
+            historyPanel.classList.add('hidden');
+            historyPanel.classList.remove('flex');
+            tabSettingsBtn.classList.add('bg-slate-800', 'text-white', 'shadow');
+            tabSettingsBtn.classList.remove('text-slate-400');
+            tabHistoryBtn.classList.remove('bg-slate-800', 'text-white', 'shadow');
+            tabHistoryBtn.classList.add('text-slate-400');
+        });
+
+        // Збереження всіх налаштувань
         document.getElementById('saveSettingsBtn').addEventListener('click', () => {
-            const rareName = document.getElementById('rareNameInput').value.trim() || 'Рідкісна подія';
-            const commonName = document.getElementById('commonNameInput').value.trim() || 'Звичайна подія';
-            const rareColor = document.getElementById('rareColorInput').value;
-            const commonColor = document.getElementById('commonColorInput').value;
+            const base = parseInt(document.getElementById('baseChanceInput').value, 10) || 10;
+            const failKeep = parseInt(document.getElementById('failKeepRatioInput').value, 10);
+            const ruined = parseInt(document.getElementById('ruinedWeightInput').value, 10);
+            const sprint = parseInt(document.getElementById('sprintSecondsInput').value, 10) || 20;
 
-            let baseChance = parseInt(document.getElementById('baseChanceInput').value, 10);
-            let stepChance = parseInt(document.getElementById('stepChanceInput').value, 10);
+            state.baseChance = Math.min(90, Math.max(1, base));
+            state.failKeepRatio = isNaN(failKeep) ? 50 : failKeep;
+            state.ruinedWeight = isNaN(ruined) ? 25 : Math.min(85, Math.max(0, ruined));
+            state.sprintSeconds = Math.min(120, Math.max(5, sprint));
 
-            if (isNaN(baseChance) || baseChance < 1) baseChance = 1;
-            if (baseChance > 99) baseChance = 99;
-            if (isNaN(stepChance) || stepChance < 1) stepChance = 1;
-            if (stepChance > 90) stepChance = 90;
+            // Зчитуємо налаштування кожного сектора
+            document.querySelectorAll('.sec-cfg-input').forEach(inp => {
+                const key = inp.dataset.secKey;
+                const field = inp.dataset.field;
+                let val = parseInt(inp.value, 10);
+                if (isNaN(val) || val < 1) val = 1;
+                if (field === 'weight' && val > 10) val = 10;
+                if (field === 'bonus' && val > 100) val = 100;
+                if (field === 'duration' && val > 999) val = 999;
+                state.sectorsConfig[key][field] = val;
+            });
 
-            const baseChanged = state.baseChance !== baseChance;
-
-            state.rareName = rareName;
-            state.commonName = commonName;
-            state.rareColor = rareColor;
-            state.commonColor = commonColor;
-            state.baseChance = baseChance;
-            state.stepChance = stepChance;
-
-            // Якщо базовий шанс змінили і поточний менший за новий базовий — підтягуємо
-            if (baseChanged && state.streak === 0) {
-                state.currentRareChance = baseChance;
-            } else if (state.currentRareChance < baseChance) {
-                state.currentRareChance = baseChance;
+            if (state.currentCumChance < state.baseChance) {
+                state.currentCumChance = state.baseChance;
             }
 
             saveState();
             updateUI();
-            showToast('Налаштування збережено в памʼять!');
+            showToast('Усі налаштування збережено!');
         });
 
-        // Скидання накопиченого шансу до базового
+        // Скидання налаштувань до стандартних
+        document.getElementById('resetDefaultsBtn').addEventListener('click', () => {
+            openConfirm(
+                'Повернути стандартні налаштування?',
+                'Час, бонуси та частота секторів повернуться до початкових значень. Поточний прогрес циклу збережеться.',
+                () => {
+                    state.baseChance = 10;
+                    state.failKeepRatio = 50;
+                    state.ruinedWeight = 25;
+                    state.sprintSeconds = 20;
+                    state.sectorsConfig = JSON.parse(JSON.stringify(defaultSectorsConfig));
+                    saveState();
+                    updateUI();
+                    showToast('Стандартні параметри відновлено');
+                }
+            );
+        });
+
+        // Скидання поточного циклу
         document.getElementById('resetProgressBtn').addEventListener('click', () => {
             openConfirm(
-                'Скинути накопичений шанс?',
-                `Поточний шанс повернеться до базових ${state.baseChance}%, а серія промахів обнулиться.`,
+                'Скинути поточний цикл?',
+                `Шанс повернеться до ${state.baseChance}%, лічильник днів та сесій обнулиться.`,
                 () => {
-                    state.currentRareChance = state.baseChance;
+                    state.currentCumChance = state.baseChance;
                     state.streak = 0;
+                    state.pendingTask = null;
+                    state.pendingFinalSpin = false;
+                    state.lastFullTimestamp = Date.now();
                     saveState();
                     updateUI();
-                    showToast('Шанс скинуто до базового');
+                    showToast('Цикл перезапущено');
                 }
             );
         });
 
-        // Очищення історії
         document.getElementById('clearHistoryBtn').addEventListener('click', () => {
-            openConfirm(
-                'Очистити історію?',
-                'Усі записи попередніх обертів буде видалено. Поточний накопичений шанс залишиться.',
-                () => {
-                    state.history = [];
-                    state.totalSpins = 0;
-                    saveState();
-                    updateUI();
-                    showToast('Історію очищено');
-                }
-            );
+            openConfirm('Очистити журнал?', 'Усі записи попередніх сесій буде видалено.', () => {
+                state.history = [];
+                state.totalSpins = 0;
+                saveState();
+                updateUI();
+                showToast('Журнал очищено');
+            });
         });
 
         document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirm);
@@ -804,11 +1238,12 @@
             closeConfirm();
         });
 
-        // Ініціалізація при завантаженні сторінки
-        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('resize', () => {
+            drawGenericWheel(canvas, ctx, getMainSectors(), currentRotation, 11);
+        });
+
         window.onload = () => {
             updateUI();
-            resizeCanvas();
         };
     </script>
 </body>
