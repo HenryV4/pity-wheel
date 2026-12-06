@@ -40,6 +40,10 @@ const chastityCanvas = document.getElementById('chastityWheelCanvas');
 const chastityCtx = chastityCanvas.getContext('2d');
 const failCanvas = document.getElementById('failWheelCanvas');
 const failCtx = failCanvas.getContext('2d');
+const CHASTITY_PALETTE = [
+    '#0d9488', '#0891b2', '#0284c7', '#2563eb', '#4f46e5',
+    '#7c3aed', '#9333ea', '#db2777', '#e11d48', '#d97706'
+];
 
 function showToast(text) {
     const toast = document.getElementById('toast');
@@ -556,35 +560,39 @@ function addHistoryEntry({ title, tag, type }) {
 }
 
 function renderSettingsPanels() {
-    const noCumContainer = document.getElementById('noCumSettingsContainer');
-    const noCumKeys = ['hand', 'masturbator', 'dildo', 'chastity', 'urethral'];
-    noCumContainer.innerHTML = noCumKeys.map(key => {
-        const cfg = state.noCumConfig[key];
-        const durationBadge = key === 'chastity' ? '4th Wheel' : '15m..Max';
-        return `
-            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5">
-                <div class="flex items-center justify-between mb-1.5">
-                    <span class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
-                        <span class="w-2.5 h-2.5 rounded-full inline-block" style="background-color: ${cfg.color}"></span>
-                        ${escapeHtml(cfg.name)}
-                    </span>
-                    <span class="text-[10px] font-semibold text-slate-500">${durationBadge}</span>
+    const chastityContainer = document.getElementById('chastitySettingsContainer');
+    const canDelete = state.chastityTiers.length > 1;
+
+    chastityContainer.innerHTML = state.chastityTiers.map((tier, idx) => `
+        <div class="flex items-end gap-1.5 bg-slate-900/90 border border-slate-800 rounded-xl p-2">
+            <div class="flex-1 grid grid-cols-3 gap-1.5">
+                <div>
+                    <label class="block text-[9px] uppercase text-slate-400 mb-0.5 flex items-center gap-1">
+                        <span class="w-2 h-2 rounded-full inline-block" style="background-color: ${tier.color}"></span>
+                        Hours
+                    </label>
+                    <input type="number" data-chastity-idx="${idx}" data-field="hours" min="1" max="720" value="${tier.hours}"
+                        class="chastity-cfg-input w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-teal-300 focus:outline-none">
                 </div>
-                <div class="grid grid-cols-2 gap-2">
-                    <div>
-                        <label class="block text-[9px] uppercase text-slate-400 mb-0.5">Base Bonus (+%)</label>
-                        <input type="number" data-group="nocum" data-key="${key}" data-field="baseBonus" min="1" max="100" value="${cfg.baseBonus}"
-                            class="cfg-input w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-emerald-400 focus:outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-[9px] uppercase text-slate-400 mb-0.5">Category Wt (1-10)</label>
-                        <input type="number" data-group="nocum" data-key="${key}" data-field="weight" min="1" max="10" value="${cfg.weight}"
-                            class="cfg-input w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-amber-300 focus:outline-none">
-                    </div>
+                <div>
+                    <label class="block text-[9px] uppercase text-slate-400 mb-0.5">Bonus (+%)</label>
+                    <input type="number" data-chastity-idx="${idx}" data-field="bonus" min="0" max="100" value="${tier.bonus}"
+                        class="chastity-cfg-input w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-emerald-400 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-[9px] uppercase text-slate-400 mb-0.5">Weight</label>
+                    <input type="number" data-chastity-idx="${idx}" data-field="weight" min="1" max="10" value="${tier.weight}"
+                        class="chastity-cfg-input w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-amber-300 focus:outline-none">
                 </div>
             </div>
-        `;
-    }).join('');
+            ${canDelete ? `
+                <button type="button" data-remove-chastity-idx="${idx}" title="Remove tier"
+                    class="remove-chastity-btn h-[26px] w-[26px] shrink-0 rounded-lg bg-rose-950/70 hover:bg-rose-900 border border-rose-800/50 text-rose-300 text-xs font-bold flex items-center justify-center transition">
+                    ✕
+                </button>
+            ` : ''}
+        </div>
+    `).join('');
 
     const cumContainer = document.getElementById('cumSettingsContainer');
     const cumKeys = ['hand', 'timer', 'masturbator', 'dildo', 'urethral', 'postChastity'];
@@ -813,6 +821,51 @@ document.querySelectorAll('.cum-toy-btn').forEach(btn => {
         saveState(state);
         updateUI();
     });
+});
+
+function syncChastityInputsFromDOM() {
+    document.querySelectorAll('.chastity-cfg-input').forEach(inp => {
+        const idx = parseInt(inp.dataset.chastityIdx, 10);
+        const field = inp.dataset.field;
+        let val = parseInt(inp.value, 10);
+        if (isNaN(val)) val = field === 'bonus' ? 0 : 1;
+        if (field === 'weight') val = Math.min(10, Math.max(1, val));
+        if (field === 'bonus') val = Math.min(100, Math.max(0, val));
+        if (field === 'hours') val = Math.min(720, Math.max(1, val));
+        if (state.chastityTiers[idx]) state.chastityTiers[idx][field] = val;
+    });
+}
+
+document.getElementById('addChastityTierBtn').addEventListener('click', () => {
+    syncChastityInputsFromDOM();
+    const lastTier = state.chastityTiers[state.chastityTiers.length - 1];
+    const nextHours = lastTier ? lastTier.hours + 6 : 24;
+    const nextBonus = lastTier ? Math.min(100, lastTier.bonus + 5) : 15;
+    const color = CHASTITY_PALETTE[state.chastityTiers.length % CHASTITY_PALETTE.length];
+
+    state.chastityTiers.push({
+        id: `c_${Date.now()}`,
+        hours: nextHours,
+        bonus: nextBonus,
+        weight: 1,
+        color
+    });
+
+    saveState(state);
+    renderSettingsPanels();
+    showToast(`Added ${nextHours}h tier`);
+});
+
+document.getElementById('chastitySettingsContainer').addEventListener('click', (e) => {
+    const btn = e.target.closest('.remove-chastity-btn');
+    if (!btn || state.chastityTiers.length <= 1) return;
+
+    syncChastityInputsFromDOM();
+    const idx = parseInt(btn.dataset.removeChastityIdx, 10);
+    state.chastityTiers.splice(idx, 1);
+    saveState(state);
+    renderSettingsPanels();
+    showToast('Tier removed');
 });
 
 // Tabs
