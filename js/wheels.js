@@ -4,19 +4,21 @@ export function calcReducedChance(state, current) {
 }
 
 export function buildDynamicTimeTiers(rawMax) {
-    const clamped = Math.max(15, Math.min(300, rawMax || 15));
-    const maxStep = Math.floor(clamped / 5) * 5;
+    const minMins = 3;
+    const step = 2;
+    const clamped = Math.max(minMins, Math.min(300, rawMax || 15));
+    
     const durations = [];
-    for (let m = 15; m <= maxStep; m += 5) {
+    for (let m = minMins; m <= clamped; m += step) {
         durations.push(m);
     }
-    if (!durations.length) durations.push(15);
+    if (!durations.length) durations.push(minMins);
 
     const n = durations.length;
     return durations.map((mins, idx) => {
         const progress = n === 1 ? 0 : idx / (n - 1);
         const weightMult = 1.0 - 0.75 * progress;
-        const bonusAdd = Math.round((mins - 15) / 5);
+        const bonusAdd = Math.round((mins - minMins) / 3);
         return { mins, weightMult, bonusAdd };
     });
 }
