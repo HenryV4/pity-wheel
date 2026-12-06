@@ -7,7 +7,7 @@ export function buildDynamicTimeTiers(rawMax) {
     const minMins = 3;
     const step = 2;
     const clamped = Math.max(minMins, Math.min(300, rawMax || 15));
-    
+
     const durations = [];
     for (let m = minMins; m <= clamped; m += step) {
         durations.push(m);
@@ -76,7 +76,7 @@ export function getNoCumSectors(state) {
         });
     });
 
-    // Custom user-added NO CUM activities (also scaled by 5-minute tiers)
+    // Custom user-added NO CUM activities (also scaled by 2-minute tiers from 3m)
     (state.customNoCumItems || []).forEach(item => {
         if (!item.enabled) return;
         const categoryWeight = Math.max(1, item.weight || 3);
@@ -84,7 +84,7 @@ export function getNoCumSectors(state) {
 
         tiers.forEach(tier => {
             const weight = categoryWeight * (tier.weightMult / totalTierMult);
-            const bonus = Math.max(1, (item.baseBonus || 12) + tier.bonusAdd);
+            const bonus = Math.max(1, (item.baseBonus || 10) + tier.bonusAdd);
 
             sectors.push({
                 id: `${item.id}_${tier.mins}`,
