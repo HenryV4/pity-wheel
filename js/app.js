@@ -1,4 +1,5 @@
 import {
+    WHEEL_PALETTE,
     defaultNoCumConfig,
     defaultCumConfig,
     defaultChastityTiers,
@@ -40,10 +41,6 @@ const chastityCanvas = document.getElementById('chastityWheelCanvas');
 const chastityCtx = chastityCanvas.getContext('2d');
 const failCanvas = document.getElementById('failWheelCanvas');
 const failCtx = failCanvas.getContext('2d');
-const CHASTITY_PALETTE = [
-    '#0d9488', '#0891b2', '#0284c7', '#2563eb', '#4f46e5',
-    '#7c3aed', '#9333ea', '#db2777', '#e11d48', '#d97706'
-];
 
 function showToast(text) {
     const toast = document.getElementById('toast');
@@ -71,7 +68,7 @@ function closeConfirm() {
 
 function escapeHtml(str) {
     const div = document.createElement('div');
-    div.textContent = str;
+    div.textContent = str ?? '';
     return div.innerHTML;
 }
 
@@ -493,6 +490,7 @@ function openSubWheelModal(type) {
         modal.classList.add('flex');
         document.getElementById('spinNoCumBtn').disabled = false;
         updateTimeFormulaLabel();
+        renderNoCumToyButtons();
         drawWheel(noCumCanvas, noCumCtx, getNoCumSectors(state), rotNoCum, 10);
     } else if (type === 'cum') {
         const modal = document.getElementById('cumModal');
@@ -547,6 +545,42 @@ function updateTimeFormulaLabel() {
         : `15m – ${maxT}m in 5m steps (${tiers.length} tiers, 15m highest odds)`;
 }
 
+function renderNoCumToyButtons() {
+    const grid = document.getElementById('noCumToysGrid');
+    const builtInToys = [
+        { key: 'masturbator', icon: '🔦', label: 'Masturbator', type: 'builtin' },
+        { key: 'dildo', icon: '🍆', label: 'Dildo', type: 'builtin' },
+        { key: 'chastity', icon: '🔒', label: 'Chastity', type: 'builtin' },
+        { key: 'urethral', icon: '🧪', label: 'Urethral', type: 'builtin' }
+    ];
+
+    const builtInHtml = builtInToys.map(t => {
+        const active = !!state.noCumToys[t.key];
+        const cls = active
+            ? 'border-blue-400/70 bg-blue-500/20 text-blue-200 font-bold'
+            : 'border-slate-800 bg-slate-950/70 text-slate-500 font-medium';
+        return `
+            <button type="button" data-nocum-toy="${t.key}" class="nocum-toy-btn px-2.5 py-1.5 rounded-xl border text-[11px] transition flex items-center gap-1.5 ${cls}">
+                <span>${t.icon}</span><span class="truncate">${t.label}</span>
+            </button>
+        `;
+    }).join('');
+
+    const customHtml = (state.customNoCumItems || []).map(item => {
+        const active = !!item.enabled;
+        const cls = active
+            ? 'border-sky-400/70 bg-sky-500/20 text-sky-200 font-bold'
+            : 'border-slate-800 bg-slate-950/70 text-slate-500 font-medium';
+        return `
+            <button type="button" data-custom-nocum-id="${item.id}" class="custom-nocum-toy-btn px-2.5 py-1.5 rounded-xl border text-[11px] transition flex items-center gap-1.5 ${cls}">
+                <span>✨</span><span class="truncate">${escapeHtml(item.name || 'Custom')}</span>
+            </button>
+        `;
+    }).join('');
+
+    grid.innerHTML = builtInHtml + customHtml;
+}
+
 function addHistoryEntry({ title, tag, type }) {
     const nowStr = new Date().toLocaleString('en-US', {
         month: 'short',
@@ -560,9 +594,111 @@ function addHistoryEntry({ title, tag, type }) {
 }
 
 function renderSettingsPanels() {
-    const chastityContainer = document.getElementById('chastitySettingsContainer');
-    const canDelete = state.chastityTiers.length > 1;
+    // 2. NO CUM Settings (built-in + custom)
+    const noCumContainer = document.getElementById('noCumSettingsContainer');
+    const noCumKeys = ['hand', 'masturbator', 'dildo', 'chastity', 'urethral'];
+    const builtInNoCumHtml = noCumKeys.map(key => {
+        const cfg = state.noCumConfig[key];
+        const durationBadge = key === 'chastity' ? '4th Wheel' : '15m..Max';
+        return `
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5">
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full inline-block" style="background-color: ${cfg.color}"></span>
+                        ${escapeHtml(cfg.name)}
+                    </span>
+                    <span class="text-[10px] font-semibold text-slate-500">${durationBadge}</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[9px] uppercase text-slate-400 mb-0.5">Base Bonus (+%)</label>
+                        <input type="number" data-group="nocum" data-key="${key}" data-field="baseBonus" min="1" max="100" value="${cfg.baseBonus}"
+                            class="cfg-input w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-emerald-400 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[9px] uppercase text-slate-400 mb-0.5">Category Wt (1-10)</label>
+                        <input type="number" data-group="nocum" data-key="${key}" data-field="weight" min="1" max="10" value="${cfg.weight}"
+                            class="cfg-input w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-amber-300 focus:outline-none">
+                    </div>
+                </div>
+            </div>
+        `;
+    }).join('');
 
+    const customNoCumHtml = (state.customNoCumItems || []).map((item, idx) => `
+        <div class="bg-slate-900/90 border border-blue-500/30 rounded-xl p-2.5 flex flex-col gap-2">
+            <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${item.color}"></span>
+                <input type="text" data-custom-nocum-idx="${idx}" data-field="name" value="${escapeHtml(item.name)}" placeholder="Activity / Toy name"
+                    class="custom-nocum-input flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-blue-200 focus:outline-none">
+                <button type="button" data-remove-nocum-idx="${idx}" title="Remove activity"
+                    class="remove-nocum-btn h-[26px] w-[26px] shrink-0 rounded-lg bg-rose-950/70 hover:bg-rose-900 border border-rose-800/50 text-rose-300 text-xs font-bold flex items-center justify-center transition">
+                    ✕
+                </button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="block text-[9px] uppercase text-slate-400 mb-0.5">Base Bonus (+%)</label>
+                    <input type="number" data-custom-nocum-idx="${idx}" data-field="baseBonus" min="1" max="100" value="${item.baseBonus}"
+                        class="custom-nocum-input w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-emerald-400 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-[9px] uppercase text-slate-400 mb-0.5">Category Wt (1-10)</label>
+                    <input type="number" data-custom-nocum-idx="${idx}" data-field="weight" min="1" max="10" value="${item.weight}"
+                        class="custom-nocum-input w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-amber-300 focus:outline-none">
+                </div>
+            </div>
+        </div>
+    `).join('');
+
+    noCumContainer.innerHTML = builtInNoCumHtml + customNoCumHtml;
+
+    // 3. CUM Finale Settings (built-in + custom)
+    const cumContainer = document.getElementById('cumSettingsContainer');
+    const cumKeys = ['hand', 'timer', 'masturbator', 'dildo', 'urethral', 'postChastity'];
+    const builtInCumHtml = cumKeys.map(key => {
+        const cfg = state.cumConfig[key];
+        return `
+            <div class="flex items-center justify-between bg-slate-900/90 border border-slate-800 rounded-xl px-2.5 py-2">
+                <span class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full inline-block" style="background-color: ${cfg.color}"></span>
+                    ${escapeHtml(cfg.name)}
+                </span>
+                <div class="flex items-center gap-1.5">
+                    <span class="text-[10px] text-slate-400">Wt:</span>
+                    <input type="number" data-group="cum" data-key="${key}" data-field="weight" min="1" max="10" value="${cfg.weight}"
+                        class="cfg-input w-14 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-amber-300 text-center focus:outline-none">
+                </div>
+            </div>
+        `;
+    }).join('');
+
+    const customCumHtml = (state.customCumItems || []).map((item, idx) => `
+        <div class="bg-slate-900/90 border border-emerald-500/30 rounded-xl p-2.5 flex flex-col gap-2">
+            <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${item.color}"></span>
+                <input type="text" data-custom-cum-idx="${idx}" data-field="name" value="${escapeHtml(item.name)}" placeholder="Finale title"
+                    class="custom-cum-input flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-emerald-200 focus:outline-none">
+                <div class="flex items-center gap-1">
+                    <span class="text-[9px] text-slate-400">Wt:</span>
+                    <input type="number" data-custom-cum-idx="${idx}" data-field="weight" min="1" max="10" value="${item.weight}"
+                        class="custom-cum-input w-12 bg-slate-950 border border-slate-700 rounded-lg px-1.5 py-1 text-xs font-bold text-amber-300 text-center focus:outline-none">
+                </div>
+                <button type="button" data-remove-cum-idx="${idx}" title="Remove finale"
+                    class="remove-cum-btn h-[26px] w-[26px] shrink-0 rounded-lg bg-rose-950/70 hover:bg-rose-900 border border-rose-800/50 text-rose-300 text-xs font-bold flex items-center justify-center transition">
+                    ✕
+                </button>
+            </div>
+            <input type="text" data-custom-cum-idx="${idx}" data-field="desc" value="${escapeHtml(item.desc)}" placeholder="Instructions shown when landed..."
+                class="custom-cum-input w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-slate-300 focus:outline-none">
+        </div>
+    `).join('');
+
+    cumContainer.innerHTML = builtInCumHtml + customCumHtml;
+
+    // 4. CHASTITY Tiers Settings
+    const chastityContainer = document.getElementById('chastitySettingsContainer');
+    const canDeleteChastity = state.chastityTiers.length > 1;
     chastityContainer.innerHTML = state.chastityTiers.map((tier, idx) => `
         <div class="flex items-end gap-1.5 bg-slate-900/90 border border-slate-800 rounded-xl p-2">
             <div class="flex-1 grid grid-cols-3 gap-1.5">
@@ -585,52 +721,12 @@ function renderSettingsPanels() {
                         class="chastity-cfg-input w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-amber-300 focus:outline-none">
                 </div>
             </div>
-            ${canDelete ? `
+            ${canDeleteChastity ? `
                 <button type="button" data-remove-chastity-idx="${idx}" title="Remove tier"
                     class="remove-chastity-btn h-[26px] w-[26px] shrink-0 rounded-lg bg-rose-950/70 hover:bg-rose-900 border border-rose-800/50 text-rose-300 text-xs font-bold flex items-center justify-center transition">
                     ✕
                 </button>
             ` : ''}
-        </div>
-    `).join('');
-
-    const cumContainer = document.getElementById('cumSettingsContainer');
-    const cumKeys = ['hand', 'timer', 'masturbator', 'dildo', 'urethral', 'postChastity'];
-    cumContainer.innerHTML = cumKeys.map(key => {
-        const cfg = state.cumConfig[key];
-        return `
-            <div class="flex items-center justify-between bg-slate-900/90 border border-slate-800 rounded-xl px-2.5 py-2">
-                <span class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
-                    <span class="w-2.5 h-2.5 rounded-full inline-block" style="background-color: ${cfg.color}"></span>
-                    ${escapeHtml(cfg.name)}
-                </span>
-                <div class="flex items-center gap-1.5">
-                    <span class="text-[10px] text-slate-400">Wt:</span>
-                    <input type="number" data-group="cum" data-key="${key}" data-field="weight" min="1" max="10" value="${cfg.weight}"
-                        class="cfg-input w-14 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-amber-300 text-center focus:outline-none">
-                </div>
-            </div>
-        `;
-    }).join('');
-
-    const chastityContainer = document.getElementById('chastitySettingsContainer');
-    chastityContainer.innerHTML = state.chastityTiers.map((tier, idx) => `
-        <div class="grid grid-cols-3 gap-2 bg-slate-900/90 border border-slate-800 rounded-xl p-2">
-            <div>
-                <label class="block text-[9px] uppercase text-slate-400 mb-0.5">Tier ${idx + 1} (hrs)</label>
-                <input type="number" data-chastity-idx="${idx}" data-field="hours" min="1" max="168" value="${tier.hours}"
-                    class="chastity-cfg-input w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-teal-300 focus:outline-none">
-            </div>
-            <div>
-                <label class="block text-[9px] uppercase text-slate-400 mb-0.5">Bonus (+%)</label>
-                <input type="number" data-chastity-idx="${idx}" data-field="bonus" min="1" max="100" value="${tier.bonus}"
-                    class="chastity-cfg-input w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-emerald-400 focus:outline-none">
-            </div>
-            <div>
-                <label class="block text-[9px] uppercase text-slate-400 mb-0.5">Weight (1-10)</label>
-                <input type="number" data-chastity-idx="${idx}" data-field="weight" min="1" max="10" value="${tier.weight}"
-                    class="chastity-cfg-input w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-amber-300 focus:outline-none">
-            </div>
         </div>
     `).join('');
 }
@@ -691,14 +787,7 @@ function updateUI() {
         maxMinInp.value = state.availableMinutes || 45;
     }
     updateTimeFormulaLabel();
-
-    document.querySelectorAll('.nocum-toy-btn').forEach(btn => {
-        const key = btn.dataset.nocumToy;
-        const active = !!state.noCumToys[key];
-        btn.className = active
-            ? 'nocum-toy-btn px-2.5 py-1.5 rounded-xl border border-blue-400/70 bg-blue-500/20 text-blue-200 text-[11px] font-bold transition flex items-center gap-1.5'
-            : 'nocum-toy-btn px-2.5 py-1.5 rounded-xl border border-slate-800 bg-slate-950/70 text-slate-500 text-[11px] font-medium transition flex items-center gap-1.5';
-    });
+    renderNoCumToyButtons();
 
     document.querySelectorAll('.cum-toy-btn').forEach(btn => {
         const key = btn.dataset.cumToy;
@@ -773,7 +862,152 @@ function updateUI() {
     }
 }
 
-// EVENT LISTENERS
+// SYNC HELPERS BEFORE ADDING/REMOVING ROWS
+function syncAllDynamicInputsFromDOM() {
+    document.querySelectorAll('.cfg-input').forEach(inp => {
+        const group = inp.dataset.group;
+        const key = inp.dataset.key;
+        const field = inp.dataset.field;
+        let val = parseInt(inp.value, 10);
+        if (isNaN(val) || val < 1) val = 1;
+        if (field === 'weight' && val > 10) val = 10;
+        if (field === 'baseBonus' && val > 100) val = 100;
+        if (group === 'nocum') state.noCumConfig[key][field] = val;
+        if (group === 'cum') state.cumConfig[key][field] = val;
+    });
+
+    document.querySelectorAll('.custom-nocum-input').forEach(inp => {
+        const idx = parseInt(inp.dataset.customNocumIdx, 10);
+        const field = inp.dataset.field;
+        const item = state.customNoCumItems[idx];
+        if (!item) return;
+        if (field === 'name') {
+            item.name = inp.value.trim() || 'Custom Activity';
+        } else {
+            let val = parseInt(inp.value, 10);
+            if (isNaN(val) || val < 1) val = 1;
+            if (field === 'weight' && val > 10) val = 10;
+            if (field === 'baseBonus' && val > 100) val = 100;
+            item[field] = val;
+        }
+    });
+
+    document.querySelectorAll('.custom-cum-input').forEach(inp => {
+        const idx = parseInt(inp.dataset.customCumIdx, 10);
+        const field = inp.dataset.field;
+        const item = state.customCumItems[idx];
+        if (!item) return;
+        if (field === 'name') {
+            item.name = inp.value.trim() || 'Custom Finale';
+        } else if (field === 'desc') {
+            item.desc = inp.value.trim();
+        } else if (field === 'weight') {
+            let val = parseInt(inp.value, 10);
+            if (isNaN(val) || val < 1) val = 1;
+            if (val > 10) val = 10;
+            item.weight = val;
+        }
+    });
+
+    document.querySelectorAll('.chastity-cfg-input').forEach(inp => {
+        const idx = parseInt(inp.dataset.chastityIdx, 10);
+        const field = inp.dataset.field;
+        let val = parseInt(inp.value, 10);
+        if (isNaN(val)) val = field === 'bonus' ? 0 : 1;
+        if (field === 'weight') val = Math.min(10, Math.max(1, val));
+        if (field === 'bonus') val = Math.min(100, Math.max(0, val));
+        if (field === 'hours') val = Math.min(720, Math.max(1, val));
+        if (state.chastityTiers[idx]) state.chastityTiers[idx][field] = val;
+    });
+}
+
+// DYNAMIC ADD / REMOVE HANDLERS
+document.getElementById('addNoCumItemBtn').addEventListener('click', () => {
+    syncAllDynamicInputsFromDOM();
+    const count = state.customNoCumItems.length + 1;
+    const color = WHEEL_PALETTE[(count + 2) % WHEEL_PALETTE.length];
+    state.customNoCumItems.push({
+        id: `nc_custom_${Date.now()}`,
+        name: `Custom Toy #${count}`,
+        baseBonus: 15,
+        weight: 3,
+        enabled: true,
+        color
+    });
+    saveState(state);
+    renderSettingsPanels();
+    showToast('Added custom No-Cum activity');
+});
+
+document.getElementById('noCumSettingsContainer').addEventListener('click', (e) => {
+    const btn = e.target.closest('.remove-nocum-btn');
+    if (!btn) return;
+    syncAllDynamicInputsFromDOM();
+    const idx = parseInt(btn.dataset.removeNocumIdx, 10);
+    state.customNoCumItems.splice(idx, 1);
+    saveState(state);
+    renderSettingsPanels();
+    showToast('Activity removed');
+});
+
+document.getElementById('addCumItemBtn').addEventListener('click', () => {
+    syncAllDynamicInputsFromDOM();
+    const count = state.customCumItems.length + 1;
+    const color = WHEEL_PALETTE[(count + 5) % WHEEL_PALETTE.length];
+    state.customCumItems.push({
+        id: `cum_custom_${Date.now()}`,
+        name: `Custom Finale #${count}`,
+        desc: 'Complete your custom release challenge, then Cum chance resets to base.',
+        weight: 3,
+        color
+    });
+    saveState(state);
+    renderSettingsPanels();
+    showToast('Added custom Cum finale');
+});
+
+document.getElementById('cumSettingsContainer').addEventListener('click', (e) => {
+    const btn = e.target.closest('.remove-cum-btn');
+    if (!btn) return;
+    syncAllDynamicInputsFromDOM();
+    const idx = parseInt(btn.dataset.removeCumIdx, 10);
+    state.customCumItems.splice(idx, 1);
+    saveState(state);
+    renderSettingsPanels();
+    showToast('Finale removed');
+});
+
+document.getElementById('addChastityTierBtn').addEventListener('click', () => {
+    syncAllDynamicInputsFromDOM();
+    const lastTier = state.chastityTiers[state.chastityTiers.length - 1];
+    const nextHours = lastTier ? lastTier.hours + 6 : 24;
+    const nextBonus = lastTier ? Math.min(100, lastTier.bonus + 5) : 15;
+    const color = WHEEL_PALETTE[state.chastityTiers.length % WHEEL_PALETTE.length];
+
+    state.chastityTiers.push({
+        id: `c_${Date.now()}`,
+        hours: nextHours,
+        bonus: nextBonus,
+        weight: 1,
+        color
+    });
+    saveState(state);
+    renderSettingsPanels();
+    showToast(`Added ${nextHours}h tier`);
+});
+
+document.getElementById('chastitySettingsContainer').addEventListener('click', (e) => {
+    const btn = e.target.closest('.remove-chastity-btn');
+    if (!btn || state.chastityTiers.length <= 1) return;
+    syncAllDynamicInputsFromDOM();
+    const idx = parseInt(btn.dataset.removeChastityIdx, 10);
+    state.chastityTiers.splice(idx, 1);
+    saveState(state);
+    renderSettingsPanels();
+    showToast('Tier removed');
+});
+
+// MODAL TOGGLE LISTENERS
 const maxMinutesInput = document.getElementById('maxMinutesInput');
 maxMinutesInput.addEventListener('input', () => {
     if (isSpinning) return;
@@ -803,14 +1037,28 @@ document.getElementById('failChastityToggleBtn').addEventListener('click', () =>
     updateUI();
 });
 
-document.querySelectorAll('.nocum-toy-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-        if (isSpinning) return;
-        const key = btn.dataset.nocumToy;
+// Delegated toy toggle in NO CUM modal (handles both built-in & custom items)
+document.getElementById('noCumToysGrid').addEventListener('click', (e) => {
+    if (isSpinning) return;
+    const builtInBtn = e.target.closest('.nocum-toy-btn');
+    if (builtInBtn) {
+        const key = builtInBtn.dataset.nocumToy;
         state.noCumToys[key] = !state.noCumToys[key];
         saveState(state);
         updateUI();
-    });
+        return;
+    }
+
+    const customBtn = e.target.closest('.custom-nocum-toy-btn');
+    if (customBtn) {
+        const id = customBtn.dataset.customNocumId;
+        const item = state.customNoCumItems.find(x => x.id === id);
+        if (item) {
+            item.enabled = !item.enabled;
+            saveState(state);
+            updateUI();
+        }
+    }
 });
 
 document.querySelectorAll('.cum-toy-btn').forEach(btn => {
@@ -821,51 +1069,6 @@ document.querySelectorAll('.cum-toy-btn').forEach(btn => {
         saveState(state);
         updateUI();
     });
-});
-
-function syncChastityInputsFromDOM() {
-    document.querySelectorAll('.chastity-cfg-input').forEach(inp => {
-        const idx = parseInt(inp.dataset.chastityIdx, 10);
-        const field = inp.dataset.field;
-        let val = parseInt(inp.value, 10);
-        if (isNaN(val)) val = field === 'bonus' ? 0 : 1;
-        if (field === 'weight') val = Math.min(10, Math.max(1, val));
-        if (field === 'bonus') val = Math.min(100, Math.max(0, val));
-        if (field === 'hours') val = Math.min(720, Math.max(1, val));
-        if (state.chastityTiers[idx]) state.chastityTiers[idx][field] = val;
-    });
-}
-
-document.getElementById('addChastityTierBtn').addEventListener('click', () => {
-    syncChastityInputsFromDOM();
-    const lastTier = state.chastityTiers[state.chastityTiers.length - 1];
-    const nextHours = lastTier ? lastTier.hours + 6 : 24;
-    const nextBonus = lastTier ? Math.min(100, lastTier.bonus + 5) : 15;
-    const color = CHASTITY_PALETTE[state.chastityTiers.length % CHASTITY_PALETTE.length];
-
-    state.chastityTiers.push({
-        id: `c_${Date.now()}`,
-        hours: nextHours,
-        bonus: nextBonus,
-        weight: 1,
-        color
-    });
-
-    saveState(state);
-    renderSettingsPanels();
-    showToast(`Added ${nextHours}h tier`);
-});
-
-document.getElementById('chastitySettingsContainer').addEventListener('click', (e) => {
-    const btn = e.target.closest('.remove-chastity-btn');
-    if (!btn || state.chastityTiers.length <= 1) return;
-
-    syncChastityInputsFromDOM();
-    const idx = parseInt(btn.dataset.removeChastityIdx, 10);
-    state.chastityTiers.splice(idx, 1);
-    saveState(state);
-    renderSettingsPanels();
-    showToast('Tier removed');
 });
 
 // Tabs
@@ -918,29 +1121,7 @@ document.getElementById('saveSettingsBtn').addEventListener('click', () => {
     state.failWeights.wipeout = Math.min(10, Math.max(1, fWipeout));
     state.failWeights.mercy = Math.min(10, Math.max(1, fMercy));
 
-    document.querySelectorAll('.cfg-input').forEach(inp => {
-        const group = inp.dataset.group;
-        const key = inp.dataset.key;
-        const field = inp.dataset.field;
-        let val = parseInt(inp.value, 10);
-        if (isNaN(val) || val < 1) val = 1;
-        if (field === 'weight' && val > 10) val = 10;
-        if (field === 'baseBonus' && val > 100) val = 100;
-
-        if (group === 'nocum') state.noCumConfig[key][field] = val;
-        if (group === 'cum') state.cumConfig[key][field] = val;
-    });
-
-    document.querySelectorAll('.chastity-cfg-input').forEach(inp => {
-        const idx = parseInt(inp.dataset.chastityIdx, 10);
-        const field = inp.dataset.field;
-        let val = parseInt(inp.value, 10);
-        if (isNaN(val) || val < 1) val = 1;
-        if (field === 'weight' && val > 10) val = 10;
-        if (field === 'bonus' && val > 100) val = 100;
-        if (field === 'hours' && val > 168) val = 168;
-        if (state.chastityTiers[idx]) state.chastityTiers[idx][field] = val;
-    });
+    syncAllDynamicInputsFromDOM();
 
     if (state.currentCumChance < state.baseChance) {
         state.currentCumChance = state.baseChance;
@@ -958,7 +1139,7 @@ document.getElementById('saveSettingsBtn').addEventListener('click', () => {
 document.getElementById('resetDefaultsBtn').addEventListener('click', () => {
     openConfirm(
         'Restore Default Settings?',
-        'All weights, timers, chastity tiers, and base bonuses will reset to defaults. Current cycle progress stays intact.',
+        'All weights, timers, chastity tiers, and custom entries will reset to defaults. Current cycle progress stays intact.',
         () => {
             state.baseChance = 10;
             state.jackassChance = 5;
@@ -968,6 +1149,8 @@ document.getElementById('resetDefaultsBtn').addEventListener('click', () => {
             state.failWeights = { ...defaultFailWeights };
             state.noCumConfig = JSON.parse(JSON.stringify(defaultNoCumConfig));
             state.cumConfig = JSON.parse(JSON.stringify(defaultCumConfig));
+            state.customNoCumItems = [];
+            state.customCumItems = [];
             state.chastityTiers = JSON.parse(JSON.stringify(defaultChastityTiers));
             saveState(state);
             updateUI();
