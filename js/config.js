@@ -1,4 +1,9 @@
-export const STORAGE_KEY = 'edge_roulette_5wheel_v7';
+export const STORAGE_KEY = 'edge_roulette_5wheel_v8';
+
+export const WHEEL_PALETTE = [
+    '#0d9488', '#0891b2', '#0284c7', '#2563eb', '#4f46e5',
+    '#7c3aed', '#9333ea', '#db2777', '#e11d48', '#d97706', '#059669'
+];
 
 export const defaultNoCumConfig = {
     hand:        { name: '✋ Hand Edging', label: 'Hand', baseBonus: 10, weight: 5, color: '#2563eb' },
@@ -48,6 +53,8 @@ export const defaultState = {
     failWeights: { ...defaultFailWeights },
     noCumConfig: JSON.parse(JSON.stringify(defaultNoCumConfig)),
     cumConfig:   JSON.parse(JSON.stringify(defaultCumConfig)),
+    customNoCumItems: [], // [{ id, name, baseBonus, weight, enabled, color }]
+    customCumItems: [],   // [{ id, name, desc, weight, color }]
     chastityTiers: JSON.parse(JSON.stringify(defaultChastityTiers)),
     pendingTask: null,
     pendingSubWheel: null,
@@ -84,6 +91,8 @@ export function loadState() {
             failWeights: { ...defaultFailWeights, ...(parsed.failWeights || {}) },
             noCumConfig: mergedNoCum,
             cumConfig: mergedCum,
+            customNoCumItems: Array.isArray(parsed.customNoCumItems) ? parsed.customNoCumItems : [],
+            customCumItems: Array.isArray(parsed.customCumItems) ? parsed.customCumItems : [],
             chastityTiers: Array.isArray(parsed.chastityTiers) && parsed.chastityTiers.length
                 ? parsed.chastityTiers
                 : JSON.parse(JSON.stringify(defaultChastityTiers))
