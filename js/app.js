@@ -540,9 +540,9 @@ function updateTimeFormulaLabel() {
     const tiers = buildDynamicTimeTiers(state.availableMinutes);
     const maxT = tiers[tiers.length - 1].mins;
     const label = document.getElementById('formulaSummaryLabel');
-    label.textContent = maxT <= 15
-        ? '15m session (single tier)'
-        : `15m – ${maxT}m in 5m steps (${tiers.length} tiers, 15m highest odds)`;
+    label.textContent = maxT <= 3
+        ? '3m session (single tier)'
+        : `3m – ${maxT}m in 2m steps (${tiers.length} tiers, 3m highest odds)`;
 }
 
 function renderNoCumToyButtons() {
@@ -784,7 +784,7 @@ function updateUI() {
 
     const maxMinInp = document.getElementById('maxMinutesInput');
     if (document.activeElement !== maxMinInp) {
-        maxMinInp.value = state.availableMinutes || 45;
+        maxMinInp.value = state.availableMinutes || 15;
     }
     updateTimeFormulaLabel();
     renderNoCumToyButtons();
@@ -1012,7 +1012,7 @@ const maxMinutesInput = document.getElementById('maxMinutesInput');
 maxMinutesInput.addEventListener('input', () => {
     if (isSpinning) return;
     const raw = parseInt(maxMinutesInput.value, 10);
-    if (!isNaN(raw) && raw >= 15) {
+    if (!isNaN(raw) && raw >= 3) {
         state.availableMinutes = Math.min(300, raw);
         saveState(state);
         updateTimeFormulaLabel();
@@ -1021,7 +1021,7 @@ maxMinutesInput.addEventListener('input', () => {
 });
 maxMinutesInput.addEventListener('blur', () => {
     let val = parseInt(maxMinutesInput.value, 10);
-    if (isNaN(val) || val < 15) val = 15;
+    if (isNaN(val) || val < 3) val = 3;
     if (val > 300) val = 300;
     state.availableMinutes = val;
     maxMinutesInput.value = val;
