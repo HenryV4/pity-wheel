@@ -7,7 +7,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Edge Roulette">
-    <title>Edge Roulette · Customizable Cycle</title>
+    <title>Edge Roulette · 3-Stage System</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -44,7 +44,7 @@
             100% { transform: scale(1) translateY(0); opacity: 1; }
         }
         .animate-pop-in {
-            animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
         ::-webkit-scrollbar {
             width: 5px;
@@ -68,82 +68,52 @@
                 <h1 class="text-lg font-black tracking-tight bg-gradient-to-r from-amber-300 via-orange-400 to-rose-500 bg-clip-text text-transparent">
                     Edge Roulette
                 </h1>
-                <p class="text-[11px] text-slate-400 font-medium">Довготривалий цикл утримання</p>
+                <p class="text-[11px] text-slate-400 font-medium">CUM · NO CUM · JACKASSPOT</p>
             </div>
             <div class="flex items-center gap-2">
-                <div class="bg-slate-950/80 border border-slate-800 rounded-xl px-2.5 py-1.5 text-center min-w-[60px]">
+                <div class="bg-slate-950/80 border border-slate-800 rounded-xl px-2.5 py-1.5 text-center min-w-[58px]">
                     <span class="block text-[9px] uppercase tracking-wider text-slate-400">Днів</span>
                     <span id="daysBadge" class="text-sm font-extrabold text-sky-400">0</span>
                 </div>
-                <div class="bg-slate-950/80 border border-slate-800 rounded-xl px-2.5 py-1.5 text-center min-w-[60px]">
+                <div class="bg-slate-950/80 border border-slate-800 rounded-xl px-2.5 py-1.5 text-center min-w-[58px]">
                     <span class="block text-[9px] uppercase tracking-wider text-slate-400">Сесій</span>
                     <span id="streakBadge" class="text-sm font-extrabold text-amber-400">0</span>
                 </div>
             </div>
         </header>
 
-        <!-- Прогрес-бар накопиченого шансу -->
+        <!-- Прогрес-бар 3-х головних секторів -->
         <section class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 shadow-md">
-            <div class="flex justify-between items-end mb-2">
-                <div>
-                    <span class="text-[11px] text-slate-400 block">Шанс на фінал (Cum)</span>
-                    <div class="flex items-baseline gap-2">
-                        <span id="currentCumText" class="text-2xl font-black text-amber-400">10%</span>
-                        <span id="nextStepHint" class="text-[11px] font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">
-                            +10%..20% за підхід
-                        </span>
-                    </div>
+            <div class="grid grid-cols-3 gap-2 mb-2.5 text-center">
+                <div class="bg-slate-950/60 border border-amber-500/20 rounded-xl py-1.5 px-1">
+                    <span class="block text-[10px] font-bold uppercase text-amber-400">Cum</span>
+                    <span id="statCumPct" class="text-lg font-black text-white">10%</span>
                 </div>
-                <div class="text-right">
-                    <span class="text-[11px] text-slate-400 block">Утримання</span>
-                    <span id="currentNoCumText" class="text-base font-bold text-slate-300">90%</span>
+                <div class="bg-slate-950/60 border border-blue-500/20 rounded-xl py-1.5 px-1">
+                    <span class="block text-[10px] font-bold uppercase text-blue-400">No Cum</span>
+                    <span id="statNoCumPct" class="text-lg font-black text-white">85%</span>
+                </div>
+                <div class="bg-slate-950/60 border border-rose-500/20 rounded-xl py-1.5 px-1">
+                    <span class="block text-[10px] font-bold uppercase text-rose-400">Jackasspot</span>
+                    <span id="statJackassPct" class="text-lg font-black text-white">5%</span>
                 </div>
             </div>
 
-            <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden flex p-0.5 border border-slate-700/50">
-                <div id="cumProgressBar" class="h-full rounded-l-full transition-all duration-500 ease-out bg-amber-500" style="width: 10%;"></div>
-                <div id="noCumProgressBar" class="h-full rounded-r-full transition-all duration-500 ease-out bg-blue-500" style="width: 90%;"></div>
+            <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden flex p-0.5 border border-slate-700/50 gap-0.5">
+                <div id="barCum" class="h-full rounded-l-full transition-all duration-500 bg-amber-500" style="width: 10%;"></div>
+                <div id="barNoCum" class="h-full transition-all duration-500 bg-blue-600" style="width: 85%;"></div>
+                <div id="barJackass" class="h-full rounded-r-full transition-all duration-500 bg-rose-600" style="width: 5%;"></div>
             </div>
         </section>
 
-        <!-- Блок швидкого вибору доступних іграшок -->
-        <section class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-3">
-            <div class="flex items-center justify-between mb-2 px-0.5">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Зараз під рукою (вкл/викл):</span>
-                <span id="activeToysCount" class="text-[11px] text-slate-500 font-medium">0 активних</span>
-            </div>
-            <div class="grid grid-cols-2 gap-2" id="toysToggleGrid">
-                <button type="button" data-toy="masturbator"
-                    class="toy-toggle flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-semibold transition-all text-left">
-                    <span class="text-base">🔦</span>
-                    <span class="truncate">Мастурбатор</span>
-                </button>
-                <button type="button" data-toy="dildo"
-                    class="toy-toggle flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-semibold transition-all text-left">
-                    <span class="text-base">🍆</span>
-                    <span class="truncate">Дилдо</span>
-                </button>
-                <button type="button" data-toy="chastity"
-                    class="toy-toggle flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-semibold transition-all text-left">
-                    <span class="text-base">🔒</span>
-                    <span class="truncate">Пояс вірності</span>
-                </button>
-                <button type="button" data-toy="urethral"
-                    class="toy-toggle flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-semibold transition-all text-left">
-                    <span class="text-base">🧪</span>
-                    <span class="truncate">Уретра</span>
-                </button>
-            </div>
-        </section>
-
-        <!-- Активна картка завдання -->
-        <section id="pendingTaskCard" class="hidden bg-gradient-to-br from-slate-900 to-slate-850 border-2 border-blue-500/40 rounded-2xl p-4 shadow-xl animate-pop-in">
+        <!-- Активна картка завдання (після оберту No Cum) -->
+        <section id="pendingTaskCard" class="hidden bg-gradient-to-br from-slate-900 to-slate-850 border-2 border-blue-500/50 rounded-2xl p-4 shadow-xl animate-pop-in">
             <div class="flex items-start justify-between gap-2 mb-2">
                 <div>
-                    <span id="pendingBadge" class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md bg-blue-500/20 text-blue-300 mb-1">
-                        Активне завдання
+                    <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md bg-blue-500/20 text-blue-300 mb-1">
+                        Активне завдання No Cum
                     </span>
-                    <h2 id="pendingTitle" class="text-lg font-extrabold text-white leading-snug">No Cum · Рука</h2>
+                    <h2 id="pendingTitle" class="text-lg font-extrabold text-white leading-snug">Рука · 15 хв</h2>
                 </div>
                 <span id="pendingRewardBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shrink-0">
                     +10%
@@ -164,9 +134,9 @@
             </div>
         </section>
 
-        <!-- Секція основного колеса фортуни -->
+        <!-- Секція ГОЛОВНОГО КОЛЕСА (тільки 3 поля) -->
         <main id="mainWheelSection" class="relative flex flex-col items-center justify-center my-1">
-            <div id="wheelContainer" class="relative w-full max-w-[300px] aspect-square flex items-center justify-center">
+            <div id="wheelContainer" class="relative w-full max-w-[305px] aspect-square flex items-center justify-center">
                 <div class="absolute -top-3 z-20 drop-shadow-[0_4px_6px_rgba(0,0,0,0.7)] pointer-events-none">
                     <svg width="34" height="40" viewBox="0 0 36 42" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M18 40L3.5 14C1.5 10.5 4 6 8 6H28C32 6 34.5 10.5 32.5 14L18 40Z" fill="#f8fafc" stroke="#0f172a" stroke-width="3"/>
@@ -174,9 +144,9 @@
                     </svg>
                 </div>
 
-                <canvas id="wheelCanvas" class="w-full h-full rounded-full shadow-[0_0_40px_rgba(0,0,0,0.75)]"></canvas>
+                <canvas id="mainWheelCanvas" class="w-full h-full rounded-full shadow-[0_0_40px_rgba(0,0,0,0.75)]"></canvas>
 
-                <button id="spinBtn" type="button"
+                <button id="spinMainBtn" type="button"
                     class="absolute z-10 w-20 h-20 rounded-full bg-slate-900 border-4 border-slate-100 text-white font-black text-xs tracking-wider uppercase shadow-[0_0_25px_rgba(0,0,0,0.9)] active:scale-95 transition-all duration-150 flex flex-col items-center justify-center hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed">
                     <span>КРУТИТИ</span>
                 </button>
@@ -209,57 +179,64 @@
                 </div>
             </div>
 
-            <!-- Вкладка: Налаштування (Повний контроль) -->
-            <div id="settingsPanel" class="hidden p-3.5 flex-col gap-3.5 max-h-[460px] overflow-y-auto">
-                
-                <!-- 1. Загальні правила прогресії -->
+            <!-- Вкладка: Налаштування (3 розділені секції) -->
+            <div id="settingsPanel" class="hidden p-3.5 flex-col gap-3.5 max-h-[480px] overflow-y-auto">
+
+                <!-- 1. Головне колесо -->
                 <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 flex flex-col gap-2.5">
-                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-400">1. Прогресія та штрафи</span>
-                    <div class="grid grid-cols-2 gap-2.5">
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-400">1. Головне колесо (3 сектори)</span>
+                    <div class="grid grid-cols-3 gap-2">
                         <div>
-                            <label class="block text-[10px] text-slate-400 mb-1">Базовий Cum (%)</label>
+                            <label class="block text-[10px] text-slate-400 mb-1">Старт Cum %</label>
                             <input type="number" id="baseChanceInput" min="1" max="90"
-                                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-amber-400 focus:outline-none focus:border-amber-400">
+                                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-bold text-amber-400 focus:outline-none">
                         </div>
                         <div>
-                            <label class="block text-[10px] text-slate-400 mb-1">Зберігати при зриві (%)</label>
+                            <label class="block text-[10px] text-slate-400 mb-1">Jackasspot %</label>
+                            <input type="number" id="jackassChanceInput" min="0" max="50"
+                                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-bold text-rose-400 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-1">Залишок штраф</label>
                             <select id="failKeepRatioInput"
-                                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-bold text-rose-300 focus:outline-none focus:border-rose-400">
-                                <option value="0">0% (Повне скидання)</option>
-                                <option value="25">25% від накопиченого</option>
-                                <option value="50">50% (Половину)</option>
-                                <option value="75">75% (М'який штраф)</option>
+                                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1.5 text-xs font-bold text-slate-200 focus:outline-none">
+                                <option value="0">0% (Скид)</option>
+                                <option value="25">25%</option>
+                                <option value="50">50%</option>
+                                <option value="75">75%</option>
                             </select>
                         </div>
                     </div>
                 </div>
 
-                <!-- 2. Налаштування кожної активності (Час, Бонус +%, Вага) -->
+                <!-- 2. Під-колесо NO CUM -->
                 <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 flex flex-col gap-2.5">
                     <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-400">2. Сектори No Cum</span>
-                        <span class="text-[10px] text-slate-500">Час · Бонус · Частота</span>
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-blue-400">2. Колесо NO CUM</span>
+                        <span class="text-[10px] text-slate-500">Час · Бонус · Вага</span>
                     </div>
-
-                    <!-- Контейнер для динамічних карток налаштувань секторів -->
-                    <div id="sectorSettingsContainer" class="flex flex-col gap-2"></div>
+                    <div id="noCumSettingsContainer" class="flex flex-col gap-2"></div>
                 </div>
 
-                <!-- 3. Друге колесо (Фінальне) -->
+                <!-- 3. Під-колесо CUM -->
                 <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 flex flex-col gap-2.5">
-                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-rose-400">3. Друге колесо (Фінал)</span>
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <div>
-                            <label class="block text-[10px] text-slate-400 mb-1">Шанс Ruined (%)</label>
-                            <input type="number" id="ruinedWeightInput" min="0" max="85"
-                                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-rose-400 focus:outline-none focus:border-rose-400">
-                        </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-400">3. Колесо CUM (Фінал)</span>
+                        <span class="text-[10px] text-slate-500">Ваги секторів</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
                         <div>
                             <label class="block text-[10px] text-slate-400 mb-1">Спринт-таймер (сек)</label>
                             <input type="number" id="sprintSecondsInput" min="5" max="120"
-                                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-sky-400 focus:outline-none focus:border-sky-400">
+                                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-bold text-sky-400 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-1">Вага Ruined (1-10)</label>
+                            <input type="number" id="cumRuinedWeightInput" min="0" max="10"
+                                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-bold text-rose-400 focus:outline-none">
                         </div>
                     </div>
+                    <div id="cumSettingsContainer" class="flex flex-col gap-2"></div>
                 </div>
 
                 <!-- Кнопки дій -->
@@ -271,11 +248,11 @@
                     <div class="grid grid-cols-2 gap-2">
                         <button id="resetDefaultsBtn" type="button"
                             class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 font-semibold text-[11px] py-2 px-2.5 rounded-xl transition">
-                            Стандартні налаштування
+                            Стандартні параметри
                         </button>
                         <button id="resetProgressBtn" type="button"
                             class="bg-rose-950/70 hover:bg-rose-900/90 border border-rose-800/60 text-rose-200 font-semibold text-[11px] py-2 px-2.5 rounded-xl transition">
-                            Скинути поточний цикл
+                            Скинути цикл
                         </button>
                     </div>
                 </div>
@@ -284,38 +261,108 @@
 
     </div>
 
-    <!-- Модальне вікно ДРУГОГО КОЛЕСА -->
-    <div id="finalWheelModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/90 backdrop-blur-md p-4">
+    <!-- МОДАЛКА 1: Під-колесо NO CUM -->
+    <div id="noCumModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/90 backdrop-blur-md p-4">
+        <div class="bg-slate-900 border-2 border-blue-500/50 rounded-3xl max-w-sm w-full p-5 text-center shadow-2xl animate-pop-in">
+            <span class="inline-block text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full bg-blue-500/20 text-blue-300 mb-1">
+                ВИПАЛО NO CUM
+            </span>
+            <h2 class="text-xl font-black text-white mb-1">Обери інвентар і крути</h2>
+            <p class="text-[11px] text-slate-400 mb-3">Вимкни те, чого зараз немає під рукою</p>
+
+            <!-- Швидкі перемикачі для NO CUM -->
+            <div class="grid grid-cols-2 gap-1.5 mb-4 text-left" id="noCumToysGrid">
+                <button type="button" data-nocum-toy="masturbator" class="nocum-toy-btn px-2.5 py-1.5 rounded-xl border text-[11px] font-bold transition flex items-center gap-1.5">
+                    <span>🔦</span><span>Мастурбатор</span>
+                </button>
+                <button type="button" data-nocum-toy="dildo" class="nocum-toy-btn px-2.5 py-1.5 rounded-xl border text-[11px] font-bold transition flex items-center gap-1.5">
+                    <span>🍆</span><span>Дилдо</span>
+                </button>
+                <button type="button" data-nocum-toy="chastity" class="nocum-toy-btn px-2.5 py-1.5 rounded-xl border text-[11px] font-bold transition flex items-center gap-1.5">
+                    <span>🔒</span><span>Пояс вірності</span>
+                </button>
+                <button type="button" data-nocum-toy="urethral" class="nocum-toy-btn px-2.5 py-1.5 rounded-xl border text-[11px] font-bold transition flex items-center gap-1.5">
+                    <span>🧪</span><span>Уретра</span>
+                </button>
+            </div>
+
+            <div class="relative w-60 h-60 mx-auto mb-3 flex items-center justify-center">
+                <div class="absolute -top-2.5 z-20 pointer-events-none">
+                    <svg width="28" height="34" viewBox="0 0 36 42" fill="none">
+                        <path d="M18 40L3.5 14C1.5 10.5 4 6 8 6H28C32 6 34.5 10.5 32.5 14L18 40Z" fill="#60a5fa" stroke="#0f172a" stroke-width="3"/>
+                    </svg>
+                </div>
+                <canvas id="noCumWheelCanvas" class="w-full h-full rounded-full shadow-lg"></canvas>
+                <button id="spinNoCumBtn" type="button"
+                    class="absolute z-10 w-16 h-16 rounded-full bg-slate-950 border-3 border-blue-400 text-blue-300 font-black text-[10px] uppercase tracking-wider shadow-xl active:scale-95 transition">
+                    ПОЇХАЛИ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛКА 2: Під-колесо CUM (Фінал) -->
+    <div id="cumModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/90 backdrop-blur-md p-4">
         <div class="bg-slate-900 border-2 border-amber-500/50 rounded-3xl max-w-sm w-full p-5 text-center shadow-2xl animate-pop-in">
             <span class="inline-block text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 mb-1">
-                ВИПАВ CUM! ФІНАЛЬНИЙ ЕТАП
+                ВИПАВ CUM! ФІНАЛ
             </span>
-            <h2 class="text-xl font-black text-white mb-1">Колесо Фіналу</h2>
-            <p class="text-xs text-slate-400 mb-4">Крути, щоб дізнатися умови своєї розрядки</p>
+            <h2 class="text-xl font-black text-white mb-1">Як будемо закінчувати?</h2>
+            <p class="text-[11px] text-slate-400 mb-3">Налаштуй доступні девайси для фіналу</p>
 
-            <div id="finalWheelContainer" class="relative w-60 h-60 mx-auto mb-4 flex items-center justify-center">
+            <!-- Швидкі перемикачі для CUM -->
+            <div class="grid grid-cols-2 gap-1.5 mb-4 text-left" id="cumToysGrid">
+                <button type="button" data-cum-toy="masturbator" class="cum-toy-btn px-2.5 py-1.5 rounded-xl border text-[11px] font-bold transition flex items-center gap-1.5">
+                    <span>🔦</span><span>Мастурбатор</span>
+                </button>
+                <button type="button" data-cum-toy="dildo" class="cum-toy-btn px-2.5 py-1.5 rounded-xl border text-[11px] font-bold transition flex items-center gap-1.5">
+                    <span>🍆</span><span>Дилдо</span>
+                </button>
+            </div>
+
+            <div class="relative w-60 h-60 mx-auto mb-3 flex items-center justify-center">
                 <div class="absolute -top-2.5 z-20 pointer-events-none">
                     <svg width="28" height="34" viewBox="0 0 36 42" fill="none">
                         <path d="M18 40L3.5 14C1.5 10.5 4 6 8 6H28C32 6 34.5 10.5 32.5 14L18 40Z" fill="#fbbf24" stroke="#0f172a" stroke-width="3"/>
                     </svg>
                 </div>
-                <canvas id="finalWheelCanvas" class="w-full h-full rounded-full shadow-lg"></canvas>
-                <button id="spinFinalBtn" type="button"
+                <canvas id="cumWheelCanvas" class="w-full h-full rounded-full shadow-lg"></canvas>
+                <button id="spinCumBtn" type="button"
                     class="absolute z-10 w-16 h-16 rounded-full bg-slate-950 border-3 border-amber-400 text-amber-300 font-black text-[10px] uppercase tracking-wider shadow-xl active:scale-95 transition">
                     ФІНАЛ
                 </button>
             </div>
 
-            <div id="finalResultBox" class="hidden bg-slate-950 border border-slate-800 rounded-2xl p-3.5 mb-3 text-left">
-                <h3 id="finalResultTitle" class="text-base font-extrabold text-amber-400 mb-1">Full · Рука</h3>
-                <p id="finalResultDesc" class="text-xs text-slate-300 leading-relaxed mb-3">
-                    Повноцінний фінал без обмежень. Шанс скидається до базового.
+            <div id="cumResultBox" class="hidden bg-slate-950 border border-slate-800 rounded-2xl p-3.5 text-left animate-pop-in">
+                <h3 id="cumResultTitle" class="text-base font-extrabold text-amber-400 mb-1">Full · Рука</h3>
+                <p id="cumResultDesc" class="text-xs text-slate-300 leading-relaxed mb-3">
+                    Повноцінний фінал без обмежень.
                 </p>
-                <button id="confirmFinalBtn" type="button"
+                <button id="confirmCumBtn" type="button"
                     class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-wider transition">
                     Завершити цикл
                 </button>
             </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛКА 3: JACKASSPOT (Обвал прогресу) -->
+    <div id="jackassModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/90 backdrop-blur-md p-4">
+        <div class="bg-slate-900 border-2 border-rose-600/60 rounded-3xl max-w-xs w-full p-6 text-center shadow-2xl animate-pop-in">
+            <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-rose-500/20 flex items-center justify-center text-3xl">
+                💀
+            </div>
+            <span class="text-[10px] font-black uppercase tracking-widest text-rose-400 block mb-1">
+                НЕ ПОЩАСТИЛО!
+            </span>
+            <h2 class="text-2xl font-black text-white mb-2">JACKASSPOT</h2>
+            <p id="jackassDesc" class="text-xs text-slate-300 leading-relaxed mb-5">
+                Критичний обвал! Без розрядки цього разу, а накопичений шанс зрізається.
+            </p>
+            <button id="confirmJackassBtn" type="button"
+                class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-xs uppercase tracking-wider transition">
+                Прийняти удар
+            </button>
         </div>
     </div>
 
@@ -341,89 +388,56 @@
     </div>
 
     <script>
-        const STORAGE_KEY = 'edge_roulette_custom_v3';
+        const STORAGE_KEY = 'edge_roulette_3stage_v4';
 
-        const defaultSectorsConfig = {
-            hand: {
-                name: '✋ Рука (База)',
-                label: 'No Cum · Рука',
-                duration: 15,
-                unit: 'хв',
-                bonus: 10,
-                weight: 4,
-                color: '#2563eb'
-            },
-            masturbator: {
-                name: '🔦 Мастурбатор',
-                label: 'Мастурбатор',
-                duration: 15,
-                unit: 'хв',
-                bonus: 15,
-                weight: 3,
-                color: '#7c3aed'
-            },
-            dildo: {
-                name: '🍆 Дилдо',
-                label: 'Дилдо',
-                duration: 15,
-                unit: 'хв',
-                bonus: 15,
-                weight: 3,
-                color: '#db2777'
-            },
-            chastity: {
-                name: '🔒 Пояс вірності',
-                label: 'Пояс вірності',
-                duration: 3,
-                unit: 'год',
-                bonus: 20,
-                weight: 2,
-                color: '#0d9488'
-            },
-            urethral: {
-                name: '🧪 Уретра',
-                label: 'Уретра',
-                duration: 15,
-                unit: 'хв',
-                bonus: 20,
-                weight: 2,
-                color: '#4f46e5'
-            }
+        const defaultNoCumConfig = {
+            hand:        { name: '✋ Рука (База)', label: 'Рука', duration: 15, unit: 'хв', bonus: 10, weight: 4, color: '#2563eb' },
+            masturbator: { name: '🔦 Мастурбатор', label: 'Мастурбатор', duration: 15, unit: 'хв', bonus: 15, weight: 3, color: '#7c3aed' },
+            dildo:       { name: '🍆 Дилдо', label: 'Дилдо', duration: 15, unit: 'хв', bonus: 15, weight: 3, color: '#db2777' },
+            chastity:    { name: '🔒 Пояс вірності', label: 'Пояс', duration: 3, unit: 'год', bonus: 20, weight: 2, color: '#0d9488' },
+            urethral:    { name: '🧪 Уретра', label: 'Уретра', duration: 15, unit: 'хв', bonus: 20, weight: 2, color: '#4f46e5' }
+        };
+
+        const defaultCumConfig = {
+            hand:        { name: '🏆 Full · Рука', label: 'Full · Рука', weight: 4, color: '#10b981' },
+            timer:       { name: '⏱️ Спринт-таймер', label: 'Таймер', weight: 2, color: '#0ea5e9' },
+            masturbator: { name: '🔥 Full · Мастурбатор', label: 'Мастурбатор', weight: 4, color: '#8b5cf6' },
+            dildo:       { name: '💥 Full + Дилдо', label: 'Full + Дилдо', weight: 3, color: '#ec4899' }
         };
 
         const defaultState = {
             baseChance: 10,
-            failKeepRatio: 50, // % накопиченого шансу, що залишається при зриві або Ruined
-            ruinedWeight: 25,
+            jackassChance: 5,
+            failKeepRatio: 50,
             sprintSeconds: 20,
+            cumRuinedWeight: 2,
             currentCumChance: 10,
             streak: 0,
             totalSpins: 0,
             lastFullTimestamp: Date.now(),
-            toys: {
-                masturbator: true,
-                dildo: false,
-                chastity: false,
-                urethral: false
-            },
-            sectorsConfig: JSON.parse(JSON.stringify(defaultSectorsConfig)),
+            noCumToys: { masturbator: true, dildo: false, chastity: false, urethral: false },
+            cumToys:   { masturbator: true, dildo: false },
+            noCumConfig: JSON.parse(JSON.stringify(defaultNoCumConfig)),
+            cumConfig:   JSON.parse(JSON.stringify(defaultCumConfig)),
             pendingTask: null,
-            pendingFinalSpin: false,
+            pendingSubWheel: null, // 'nocum' | 'cum' | 'jackass' | null
             history: []
         };
 
         let state = loadState();
-        let currentRotation = 0;
-        let finalRotation = 0;
+        let rotMain = 0;
+        let rotNoCum = 0;
+        let rotCum = 0;
         let isSpinning = false;
         let confirmCallback = null;
-        let selectedFinalOutcome = null;
+        let selectedCumOutcome = null;
 
-        const canvas = document.getElementById('wheelCanvas');
-        const ctx = canvas.getContext('2d');
-        const finalCanvas = document.getElementById('finalWheelCanvas');
-        const finalCtx = finalCanvas.getContext('2d');
-        const spinBtn = document.getElementById('spinBtn');
+        const mainCanvas = document.getElementById('mainWheelCanvas');
+        const mainCtx = mainCanvas.getContext('2d');
+        const noCumCanvas = document.getElementById('noCumWheelCanvas');
+        const noCumCtx = noCumCanvas.getContext('2d');
+        const cumCanvas = document.getElementById('cumWheelCanvas');
+        const cumCtx = cumCanvas.getContext('2d');
 
         function loadState() {
             try {
@@ -431,21 +445,27 @@
                 if (!raw) return JSON.parse(JSON.stringify(defaultState));
                 const parsed = JSON.parse(raw);
 
-                // Глибоке злиття конфігів секторів, щоб при оновленнях нічого не ламалось
-                const mergedSectors = JSON.parse(JSON.stringify(defaultSectorsConfig));
-                if (parsed.sectorsConfig) {
-                    Object.keys(mergedSectors).forEach(k => {
-                        if (parsed.sectorsConfig[k]) {
-                            mergedSectors[k] = { ...mergedSectors[k], ...parsed.sectorsConfig[k] };
-                        }
+                const mergedNoCum = JSON.parse(JSON.stringify(defaultNoCumConfig));
+                if (parsed.noCumConfig) {
+                    Object.keys(mergedNoCum).forEach(k => {
+                        if (parsed.noCumConfig[k]) mergedNoCum[k] = { ...mergedNoCum[k], ...parsed.noCumConfig[k] };
+                    });
+                }
+
+                const mergedCum = JSON.parse(JSON.stringify(defaultCumConfig));
+                if (parsed.cumConfig) {
+                    Object.keys(mergedCum).forEach(k => {
+                        if (parsed.cumConfig[k]) mergedCum[k] = { ...mergedCum[k], ...parsed.cumConfig[k] };
                     });
                 }
 
                 return {
                     ...JSON.parse(JSON.stringify(defaultState)),
                     ...parsed,
-                    toys: { ...defaultState.toys, ...(parsed.toys || {}) },
-                    sectorsConfig: mergedSectors
+                    noCumToys: { ...defaultState.noCumToys, ...(parsed.noCumToys || {}) },
+                    cumToys: { ...defaultState.cumToys, ...(parsed.cumToys || {}) },
+                    noCumConfig: mergedNoCum,
+                    cumConfig: mergedCum
                 };
             } catch (e) {
                 return JSON.parse(JSON.stringify(defaultState));
@@ -484,160 +504,126 @@
             confirmCallback = null;
         }
 
-        function buildTaskDetails(key, cfg) {
-            const timeStr = `${cfg.duration} ${cfg.unit}`;
-            switch (key) {
-                case 'hand':
-                    return {
-                        title: `No Cum · Рука (${timeStr})`,
-                        desc: `${timeStr} класичного еджингу рукою до самої межі, після чого зупиняєшся і виходиш без розрядки.`
-                    };
-                case 'masturbator':
-                    return {
-                        title: `No Cum · Мастурбатор (${timeStr})`,
-                        desc: `${timeStr} стимуляції у мастурбаторі до краю, але без фіналу. Підвищений бонус за складність.`
-                    };
-                case 'dildo':
-                    return {
-                        title: `No Cum · Дилдо (${timeStr})`,
-                        desc: `${timeStr} роботи з дилдо (окремо hands-free до краю або в комбінації з рукою, без розрядки).`
-                    };
-                case 'chastity':
-                    return {
-                        title: `No Cum · Пояс вірності (${timeStr})`,
-                        desc: `Одягаєш пояс вірності на ${timeStr} без можливості торкатися, щоб збити пік перед наступним підходом.`
-                    };
-                case 'urethral':
-                    return {
-                        title: `No Cum · Уретра (${timeStr})`,
-                        desc: `Спокійна сесія на ${timeStr} зі стерильним девайсом і лубрикантом. Доводиш до краю, дістаєш і завершуєш.`
-                    };
-                default:
-                    return { title: cfg.label, desc: `Тривалість: ${timeStr}` };
+        /**
+         * 1. Сектори ГОЛОВНОГО КОЛЕСА (завжди максимум 3 сектори: CUM, NO CUM, JACKASSPOT)
+         */
+        function getMainSectors() {
+            const cum = Math.min(100, Math.max(0, state.currentCumChance));
+            const remaining = Math.max(0, 100 - cum);
+            const jackass = Math.min(remaining, Math.max(0, state.jackassChance));
+            const noCum = Math.max(0, remaining - jackass);
+
+            const sectors = [];
+            if (cum > 0) {
+                sectors.push({ id: 'cum', label: `CUM (${cum}%)`, weight: cum, color: '#f59e0b' });
             }
+            if (noCum > 0) {
+                sectors.push({ id: 'nocum', label: `NO CUM (${noCum}%)`, weight: noCum, color: '#2563eb' });
+            }
+            if (jackass > 0) {
+                sectors.push({ id: 'jackass', label: `JACKASSPOT (${jackass}%)`, weight: jackass, color: '#e11d48' });
+            }
+            return sectors;
         }
 
-        function getMainSectors() {
-            const cumChance = Math.min(100, Math.max(0, state.currentCumChance));
-            const noCumPool = 100 - cumChance;
-            const sectors = [];
+        /**
+         * 2. Сектори ПІД-КОЛЕСА NO CUM
+         */
+        function getNoCumSectors() {
+            const keys = ['hand'];
+            if (state.noCumToys.masturbator) keys.push('masturbator');
+            if (state.noCumToys.dildo) keys.push('dildo');
+            if (state.noCumToys.chastity) keys.push('chastity');
+            if (state.noCumToys.urethral) keys.push('urethral');
 
-            if (cumChance > 0) {
+            return keys.map(key => {
+                const cfg = state.noCumConfig[key];
+                const timeStr = `${cfg.duration} ${cfg.unit}`;
+                const descMap = {
+                    hand: `${timeStr} класичного еджингу рукою до самої межі, після чого зупиняєшся без розрядки.`,
+                    masturbator: `${timeStr} стимуляції у мастурбаторі до краю без фіналу.`,
+                    dildo: `${timeStr} роботи з дилдо (hands-free до краю або в комбо з рукою, без фіналу).`,
+                    chastity: `Одягаєш пояс вірності на ${timeStr} без можливості торкатися.`,
+                    urethral: `Спокійна сесія на ${timeStr} зі стерильним звуком/плагом і лубрикантом. Доводиш до краю, дістаєш і завершуєш.`
+                };
+                return {
+                    id: key,
+                    label: `${cfg.label} (${timeStr})`,
+                    title: `${cfg.label} · ${timeStr}`,
+                    desc: descMap[key] || `Тривалість: ${timeStr}`,
+                    bonus: cfg.bonus,
+                    weight: Math.max(1, cfg.weight),
+                    color: cfg.color
+                };
+            });
+        }
+
+        /**
+         * 3. Сектори ПІД-КОЛЕСА CUM
+         */
+        function getCumSectors() {
+            const sec = state.sprintSeconds || 20;
+            const sectors = [
+                {
+                    id: 'hand',
+                    label: state.cumConfig.hand.label,
+                    title: '🏆 Full Оргазм (Рука)',
+                    desc: 'Заслужений повноцінний фінал без обмежень. Після завершення шанс Cum скинеться до базового.',
+                    weight: Math.max(1, state.cumConfig.hand.weight),
+                    color: state.cumConfig.hand.color,
+                    resetType: 'full'
+                },
+                {
+                    id: 'timer',
+                    label: `Таймер ${sec}с`,
+                    title: `⏱️ Спринт-фінал (${sec} сек)`,
+                    desc: `Маєш рівно ${sec} секунд від моменту наближення до піку, щоб встигнути повноцінно кінчити.`,
+                    weight: Math.max(1, state.cumConfig.timer.weight),
+                    color: state.cumConfig.timer.color,
+                    resetType: 'full'
+                }
+            ];
+
+            if (state.cumToys.masturbator) {
                 sectors.push({
-                    id: 'cum',
-                    label: `CUM (${cumChance}%)`,
-                    weight: cumChance,
-                    color: '#f59e0b',
-                    isCum: true
+                    id: 'masturbator',
+                    label: state.cumConfig.masturbator.label,
+                    title: '🔥 Джекпот: Мастурбатор',
+                    desc: 'Максимальна нагорода циклу — повноцінний фінал у мастурбаторі!',
+                    weight: Math.max(1, state.cumConfig.masturbator.weight),
+                    color: state.cumConfig.masturbator.color,
+                    resetType: 'full'
                 });
             }
 
-            if (noCumPool > 0) {
-                const activeKeys = ['hand'];
-                if (state.toys.masturbator) activeKeys.push('masturbator');
-                if (state.toys.dildo) activeKeys.push('dildo');
-                if (state.toys.chastity) activeKeys.push('chastity');
-                if (state.toys.urethral) activeKeys.push('urethral');
-
-                const subOptions = activeKeys.map(key => {
-                    const cfg = state.sectorsConfig[key];
-                    const details = buildTaskDetails(key, cfg);
-                    return {
-                        id: key,
-                        label: `${cfg.label} (+${cfg.bonus}%)`,
-                        title: details.title,
-                        desc: details.desc,
-                        bonus: cfg.bonus,
-                        color: cfg.color,
-                        relWeight: Math.max(1, cfg.weight)
-                    };
+            if (state.cumToys.dildo) {
+                sectors.push({
+                    id: 'dildo',
+                    label: state.cumConfig.dildo.label,
+                    title: '💥 Подвійний фінал (+Простата)',
+                    desc: 'Повноцінний оргазм із використанням дилдо для максимальної інтенсивності.',
+                    weight: Math.max(1, state.cumConfig.dildo.weight),
+                    color: state.cumConfig.dildo.color,
+                    resetType: 'full'
                 });
+            }
 
-                const totalRel = subOptions.reduce((acc, s) => acc + s.relWeight, 0);
-                subOptions.forEach(opt => {
-                    sectors.push({
-                        ...opt,
-                        weight: (opt.relWeight / totalRel) * noCumPool,
-                        isCum: false
-                    });
+            if (state.cumRuinedWeight > 0) {
+                sectors.push({
+                    id: 'ruined',
+                    label: 'RUINED',
+                    title: '💔 Ruined (Зіпсований фінал)',
+                    desc: `Прибери руку/девайс за секунду до викиду. Залишиться ${state.failKeepRatio}% від накопиченого шансу.`,
+                    weight: state.cumRuinedWeight,
+                    color: '#e11d48',
+                    resetType: 'partial'
                 });
             }
 
             return sectors;
         }
 
-        function getFinalSectors() {
-            const ruinedW = Math.min(85, Math.max(0, state.ruinedWeight));
-            const fullPool = 100 - ruinedW;
-            const sec = state.sprintSeconds || 20;
-
-            const options = [
-                {
-                    id: 'full_hand',
-                    label: 'Full · Рука',
-                    title: '🏆 Full Оргазм (Рука)',
-                    desc: 'Заслужений повноцінний фінал без обмежень. Після завершення шанс Cum повернеться до базового.',
-                    color: '#10b981',
-                    resetType: 'full',
-                    relWeight: 2.0
-                },
-                {
-                    id: 'full_timer',
-                    label: `Таймер ${sec}с`,
-                    title: `⏱️ Спринт-фінал (${sec} секунд)`,
-                    desc: `Маєш рівно ${sec} секунд від наближення до піку, щоб встигнути повноцінно кінчити.`,
-                    color: '#0ea5e9',
-                    resetType: 'full',
-                    relWeight: 1.0
-                }
-            ];
-
-            if (state.toys.masturbator) {
-                options.push({
-                    id: 'full_masturbator',
-                    label: 'Full · Мастурбатор',
-                    title: '🔥 Джекпот: Мастурбатор',
-                    desc: 'Максимальна нагорода циклу — повноцінний фінал у мастурбаторі!',
-                    color: '#8b5cf6',
-                    resetType: 'full',
-                    relWeight: 1.8
-                });
-            }
-
-            if (state.toys.dildo) {
-                options.push({
-                    id: 'full_dildo',
-                    label: 'Full + Дилдо',
-                    title: '💥 Подвійний фінал (+Простата)',
-                    desc: 'Повноцінний оргазм із використанням дилдо для максимальної інтенсивності.',
-                    color: '#ec4899',
-                    resetType: 'full',
-                    relWeight: 1.4
-                });
-            }
-
-            const totalRel = options.reduce((acc, o) => acc + o.relWeight, 0);
-            const result = options.map(o => ({
-                ...o,
-                weight: (o.relWeight / totalRel) * fullPool
-            }));
-
-            if (ruinedW > 0) {
-                result.push({
-                    id: 'ruined',
-                    label: 'RUINED',
-                    title: '💔 Ruined (Зіпсований фінал)',
-                    desc: `Прибери руку/девайс за секунду до викиду. Оскільки фінал зіпсовано, залишиться ${state.failKeepRatio}% від поточного накопиченого шансу.`,
-                    color: '#e11d48',
-                    resetType: 'partial',
-                    weight: ruinedW
-                });
-            }
-
-            return result;
-        }
-
-        function drawGenericWheel(targetCanvas, targetCtx, sectors, rotationRad, fontSize = 12) {
+        function drawWheel(targetCanvas, targetCtx, sectors, rotationRad, fontSize = 12) {
             const size = targetCanvas.clientWidth;
             if (!size) return;
             const dpr = window.devicePixelRatio || 1;
@@ -667,12 +653,12 @@
                 targetCtx.fill();
 
                 if (ratio < 0.999) {
-                    targetCtx.lineWidth = 2;
+                    targetCtx.lineWidth = 2.5;
                     targetCtx.strokeStyle = '#090d16';
                     targetCtx.stroke();
                 }
 
-                if (ratio >= 0.06) {
+                if (ratio >= 0.045) {
                     targetCtx.save();
                     const midAngle = currentAngle + arc / 2;
                     targetCtx.translate(center, center);
@@ -682,7 +668,7 @@
                     targetCtx.textBaseline = 'middle';
                     targetCtx.fillStyle = '#ffffff';
                     targetCtx.font = `800 ${fontSize}px Inter, sans-serif`;
-                    targetCtx.shadowColor = 'rgba(0, 0, 0, 0.75)';
+                    targetCtx.shadowColor = 'rgba(0, 0, 0, 0.8)';
                     targetCtx.shadowBlur = 4;
 
                     const maxTextWidth = radius - 52;
@@ -707,162 +693,11 @@
             targetCtx.stroke();
         }
 
-        function spinMainWheel() {
-            if (isSpinning || state.pendingTask) return;
-            isSpinning = true;
-            spinBtn.disabled = true;
-
-            const sectors = getMainSectors();
-            const totalWeight = sectors.reduce((s, x) => s + x.weight, 0);
-            const roll = Math.random() * totalWeight;
-
-            let acc = 0;
-            let chosen = sectors[0];
-            let sectorStartRatio = 0;
-            let sectorSpanRatio = 0;
-
-            for (const s of sectors) {
-                const startR = acc / totalWeight;
-                acc += s.weight;
-                const endR = acc / totalWeight;
-                if (roll <= acc) {
-                    chosen = s;
-                    sectorStartRatio = startR;
-                    sectorSpanRatio = endR - startR;
-                    break;
-                }
-            }
-
-            const twoPi = Math.PI * 2;
-            const startArc = sectorStartRatio * twoPi;
-            const spanArc = sectorSpanRatio * twoPi;
-            const margin = Math.min(0.06, spanArc * 0.15);
-            const targetOffset = startArc + margin + Math.random() * Math.max(0.01, spanArc - margin * 2);
-
-            const desiredMod = (twoPi - (targetOffset % twoPi)) % twoPi;
-            const currentMod = ((currentRotation % twoPi) + twoPi) % twoPi;
-            let delta = desiredMod - currentMod;
-            if (delta <= 0) delta += twoPi;
-
-            const totalTarget = currentRotation + (5 + Math.floor(Math.random() * 3)) * twoPi + delta;
-            const startRot = currentRotation;
-            const duration = 3400;
-            const startTime = performance.now();
-
-            function animate(now) {
-                const progress = Math.min(1, (now - startTime) / duration);
-                const ease = 1 - Math.pow(1 - progress, 4);
-                currentRotation = startRot + (totalTarget - startRot) * ease;
-                drawGenericWheel(canvas, ctx, sectors, currentRotation, 11);
-
-                if (progress < 1) {
-                    requestAnimationFrame(animate);
-                } else {
-                    currentRotation = totalTarget % twoPi;
-                    isSpinning = false;
-                    spinBtn.disabled = false;
-                    onMainSpinFinished(chosen);
-                }
-            }
-
-            requestAnimationFrame(animate);
-        }
-
-        function onMainSpinFinished(sector) {
-            state.totalSpins += 1;
-
-            if (sector.isCum) {
-                state.pendingFinalSpin = true;
-                saveState();
-                updateUI();
-                openFinalWheelModal();
-            } else {
-                state.pendingTask = {
-                    id: sector.id,
-                    title: sector.title,
-                    desc: sector.desc,
-                    bonus: sector.bonus,
-                    chanceAtSpin: state.currentCumChance
-                };
-                saveState();
-                updateUI();
-            }
-        }
-
-        function calcReducedChance(current) {
-            const kept = Math.round(current * (state.failKeepRatio / 100));
-            return Math.max(state.baseChance, kept);
-        }
-
-        document.getElementById('completeTaskBtn').addEventListener('click', () => {
-            if (!state.pendingTask) return;
-            const task = state.pendingTask;
-            const oldChance = state.currentCumChance;
-            state.currentCumChance = Math.min(100, state.currentCumChance + task.bonus);
-            state.streak += 1;
-
-            addHistoryEntry({
-                title: `${task.title} · Виконано`,
-                tag: `+${state.currentCumChance - oldChance}% → ${state.currentCumChance}%`,
-                type: 'success'
-            });
-
-            state.pendingTask = null;
-            saveState();
-            updateUI();
-            showToast(`Втримався! Шанс Cum тепер ${state.currentCumChance}%`);
-        });
-
-        document.getElementById('failTaskBtn').addEventListener('click', () => {
-            if (!state.pendingTask) return;
-            const task = state.pendingTask;
-            const nextChance = calcReducedChance(state.currentCumChance);
-            const chastityCfg = state.sectorsConfig.chastity;
-            const chastityNote = state.toys.chastity
-                ? ` Оскільки увімкнений пояс вірності — одягни його на штрафні ${chastityCfg.duration} ${chastityCfg.unit}!`
-                : '';
-
-            openConfirm(
-                'Зафіксувати втрату контролю?',
-                `Шанс Cum зміниться з ${state.currentCumChance}% до ${nextChance}% (зберігається ${state.failKeepRatio}%).${chastityNote}`,
-                () => {
-                    state.currentCumChance = nextChance;
-                    state.streak += 1;
-
-                    addHistoryEntry({
-                        title: `💦 Зрив: ${task.title}`,
-                        tag: `Штраф → ${nextChance}%`,
-                        type: 'fail'
-                    });
-
-                    state.pendingTask = null;
-                    saveState();
-                    updateUI();
-                    showToast(`Записано як зрив. Шанс тепер ${nextChance}%`);
-                }
-            );
-        });
-
-        function openFinalWheelModal() {
-            const modal = document.getElementById('finalWheelModal');
-            document.getElementById('finalResultBox').classList.add('hidden');
-            document.getElementById('spinFinalBtn').disabled = false;
-            selectedFinalOutcome = null;
-
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-
-            const sectors = getFinalSectors();
-            drawGenericWheel(finalCanvas, finalCtx, sectors, finalRotation, 11);
-        }
-
-        document.getElementById('spinFinalBtn').addEventListener('click', () => {
+        function runSpinAnimation({ canvasEl, ctxEl, sectors, getRot, setRot, btnEl, fontSize, onDone }) {
             if (isSpinning) return;
             isSpinning = true;
-            const btn = document.getElementById('spinFinalBtn');
-            btn.disabled = true;
+            if (btnEl) btnEl.disabled = true;
 
-            const sectors = getFinalSectors();
             const totalWeight = sectors.reduce((s, x) => s + x.weight, 0);
             const roll = Math.random() * totalWeight;
 
@@ -886,55 +721,122 @@
             const twoPi = Math.PI * 2;
             const startArc = startR * twoPi;
             const spanArc = spanR * twoPi;
-            const margin = Math.min(0.06, spanArc * 0.15);
-            const targetOffset = startArc + margin + Math.random() * Math.max(0.01, spanArc - margin * 2);
+            const margin = Math.min(0.05, spanArc * 0.15);
+            const targetOffset = startArc + margin + Math.random() * Math.max(0.005, spanArc - margin * 2);
 
+            const startRot = getRot();
             const desiredMod = (twoPi - (targetOffset % twoPi)) % twoPi;
-            const currentMod = ((finalRotation % twoPi) + twoPi) % twoPi;
+            const currentMod = ((startRot % twoPi) + twoPi) % twoPi;
             let delta = desiredMod - currentMod;
             if (delta <= 0) delta += twoPi;
 
-            const totalTarget = finalRotation + 6 * twoPi + delta;
-            const startRot = finalRotation;
+            const totalTarget = startRot + (5 + Math.floor(Math.random() * 3)) * twoPi + delta;
             const duration = 3200;
             const startTime = performance.now();
 
             function animate(now) {
                 const progress = Math.min(1, (now - startTime) / duration);
                 const ease = 1 - Math.pow(1 - progress, 4);
-                finalRotation = startRot + (totalTarget - startRot) * ease;
-                drawGenericWheel(finalCanvas, finalCtx, sectors, finalRotation, 11);
+                const cur = startRot + (totalTarget - startRot) * ease;
+                setRot(cur);
+                drawWheel(canvasEl, ctxEl, sectors, cur, fontSize);
 
                 if (progress < 1) {
                     requestAnimationFrame(animate);
                 } else {
-                    finalRotation = totalTarget % twoPi;
+                    setRot(totalTarget % twoPi);
                     isSpinning = false;
-                    selectedFinalOutcome = chosen;
-
-                    document.getElementById('finalResultTitle').textContent = chosen.title;
-                    document.getElementById('finalResultTitle').style.color = chosen.color;
-                    document.getElementById('finalResultDesc').textContent = chosen.desc;
-                    document.getElementById('finalResultBox').classList.remove('hidden');
+                    if (btnEl) btnEl.disabled = false;
+                    onDone(chosen);
                 }
             }
 
             requestAnimationFrame(animate);
+        }
+
+        // 1. Оберт ГОЛОВНОГО КОЛЕСА
+        document.getElementById('spinMainBtn').addEventListener('click', () => {
+            if (state.pendingTask || state.pendingSubWheel) return;
+            const sectors = getMainSectors();
+            runSpinAnimation({
+                canvasEl: mainCanvas,
+                ctxEl: mainCtx,
+                sectors,
+                getRot: () => rotMain,
+                setRot: v => { rotMain = v; },
+                btnEl: document.getElementById('spinMainBtn'),
+                fontSize: 12,
+                onDone: chosen => {
+                    state.totalSpins += 1;
+                    state.pendingSubWheel = chosen.id; // 'cum' | 'nocum' | 'jackass'
+                    saveState();
+                    updateUI();
+                }
+            });
         });
 
-        document.getElementById('confirmFinalBtn').addEventListener('click', () => {
-            if (!selectedFinalOutcome) return;
+        // 2. Оберт ПІД-КОЛЕСА NO CUM
+        document.getElementById('spinNoCumBtn').addEventListener('click', () => {
+            const sectors = getNoCumSectors();
+            runSpinAnimation({
+                canvasEl: noCumCanvas,
+                ctxEl: noCumCtx,
+                sectors,
+                getRot: () => rotNoCum,
+                setRot: v => { rotNoCum = v; },
+                btnEl: document.getElementById('spinNoCumBtn'),
+                fontSize: 11,
+                onDone: chosen => {
+                    state.pendingSubWheel = null;
+                    state.pendingTask = {
+                        id: chosen.id,
+                        title: chosen.title,
+                        desc: chosen.desc,
+                        bonus: chosen.bonus
+                    };
+                    closeAllModals();
+                    saveState();
+                    updateUI();
+                }
+            });
+        });
+
+        // 3. Оберт ПІД-КОЛЕСА CUM
+        document.getElementById('spinCumBtn').addEventListener('click', () => {
+            const sectors = getCumSectors();
+            runSpinAnimation({
+                canvasEl: cumCanvas,
+                ctxEl: cumCtx,
+                sectors,
+                getRot: () => rotCum,
+                setRot: v => { rotCum = v; },
+                btnEl: document.getElementById('spinCumBtn'),
+                fontSize: 11,
+                onDone: chosen => {
+                    selectedCumOutcome = chosen;
+                    document.getElementById('spinCumBtn').disabled = true;
+                    document.getElementById('cumResultTitle').textContent = chosen.title;
+                    document.getElementById('cumResultTitle').style.color = chosen.color;
+                    document.getElementById('cumResultDesc').textContent = chosen.desc;
+                    document.getElementById('cumResultBox').classList.remove('hidden');
+                }
+            });
+        });
+
+        // Підтвердження фіналу CUM
+        document.getElementById('confirmCumBtn').addEventListener('click', () => {
+            if (!selectedCumOutcome) return;
             const usedChance = state.currentCumChance;
             const prevStreak = state.streak;
 
-            if (selectedFinalOutcome.resetType === 'full') {
+            if (selectedCumOutcome.resetType === 'full') {
                 state.currentCumChance = state.baseChance;
                 state.streak = 0;
                 state.lastFullTimestamp = Date.now();
 
                 addHistoryEntry({
-                    title: `${selectedFinalOutcome.title} (${prevStreak} сесій)`,
-                    tag: `На ${usedChance}% → Скинуто до ${state.baseChance}%`,
+                    title: `${selectedCumOutcome.title} (${prevStreak} сесій)`,
+                    tag: `На ${usedChance}% → Скид до ${state.baseChance}%`,
                     type: 'cum'
                 });
             } else {
@@ -942,20 +844,127 @@
                 state.currentCumChance = nextChance;
 
                 addHistoryEntry({
-                    title: `${selectedFinalOutcome.title}`,
+                    title: `${selectedCumOutcome.title}`,
                     tag: `На ${usedChance}% → Залишок ${nextChance}%`,
                     type: 'fail'
                 });
             }
 
-            state.pendingFinalSpin = false;
-            selectedFinalOutcome = null;
-            document.getElementById('finalWheelModal').classList.add('hidden');
-            document.getElementById('finalWheelModal').classList.remove('flex');
-
+            state.pendingSubWheel = null;
+            selectedCumOutcome = null;
+            closeAllModals();
             saveState();
             updateUI();
         });
+
+        // Підтвердження JACKASSPOT
+        document.getElementById('confirmJackassBtn').addEventListener('click', () => {
+            const usedChance = state.currentCumChance;
+            const nextChance = calcReducedChance(state.currentCumChance);
+            state.currentCumChance = nextChance;
+            state.streak += 1;
+            state.pendingSubWheel = null;
+
+            addHistoryEntry({
+                title: '💀 JACKASSPOT (Обвал)',
+                tag: `З ${usedChance}% → ${nextChance}%`,
+                type: 'fail'
+            });
+
+            closeAllModals();
+            saveState();
+            updateUI();
+            showToast(`Jackasspot! Шанс Cum впав до ${nextChance}%`);
+        });
+
+        function calcReducedChance(current) {
+            const kept = Math.round(current * (state.failKeepRatio / 100));
+            return Math.max(state.baseChance, kept);
+        }
+
+        // Виконання / Зрив активного завдання No Cum
+        document.getElementById('completeTaskBtn').addEventListener('click', () => {
+            if (!state.pendingTask) return;
+            const task = state.pendingTask;
+            const oldChance = state.currentCumChance;
+            const maxCum = 100 - state.jackassChance;
+            state.currentCumChance = Math.min(maxCum, state.currentCumChance + task.bonus);
+            state.streak += 1;
+
+            addHistoryEntry({
+                title: `✅ ${task.title}`,
+                tag: `+${state.currentCumChance - oldChance}% → ${state.currentCumChance}%`,
+                type: 'success'
+            });
+
+            state.pendingTask = null;
+            saveState();
+            updateUI();
+            showToast(`Втримався! Шанс Cum тепер ${state.currentCumChance}%`);
+        });
+
+        document.getElementById('failTaskBtn').addEventListener('click', () => {
+            if (!state.pendingTask) return;
+            const task = state.pendingTask;
+            const nextChance = calcReducedChance(state.currentCumChance);
+            const chastityCfg = state.noCumConfig.chastity;
+            const chastityNote = state.noCumToys.chastity
+                ? ` Одягни пояс вірності на штрафні ${chastityCfg.duration} ${chastityCfg.unit}!`
+                : '';
+
+            openConfirm(
+                'Зафіксувати втрату контролю?',
+                `Шанс Cum зміниться з ${state.currentCumChance}% до ${nextChance}%.${chastityNote}`,
+                () => {
+                    state.currentCumChance = nextChance;
+                    state.streak += 1;
+
+                    addHistoryEntry({
+                        title: `💦 Зрив: ${task.title}`,
+                        tag: `Штраф → ${nextChance}%`,
+                        type: 'fail'
+                    });
+
+                    state.pendingTask = null;
+                    saveState();
+                    updateUI();
+                    showToast(`Записано як зрив. Шанс тепер ${nextChance}%`);
+                }
+            );
+        });
+
+        function closeAllModals() {
+            ['noCumModal', 'cumModal', 'jackassModal'].forEach(id => {
+                const el = document.getElementById(id);
+                el.classList.add('hidden');
+                el.classList.remove('flex');
+            });
+        }
+
+        function openSubWheelModal(type) {
+            closeAllModals();
+            if (type === 'nocum') {
+                const modal = document.getElementById('noCumModal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                document.getElementById('spinNoCumBtn').disabled = false;
+                drawWheel(noCumCanvas, noCumCtx, getNoCumSectors(), rotNoCum, 11);
+            } else if (type === 'cum') {
+                const modal = document.getElementById('cumModal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                document.getElementById('cumResultBox').classList.add('hidden');
+                document.getElementById('spinCumBtn').disabled = false;
+                drawWheel(cumCanvas, cumCtx, getCumSectors(), rotCum, 11);
+            } else if (type === 'jackass') {
+                const modal = document.getElementById('jackassModal');
+                const nextChance = calcReducedChance(state.currentCumChance);
+                document.getElementById('jackassDesc').textContent =
+                    `Випав рідкісний сектор провалу! Розрядка скасовується, а шанс Cum знижується з ${state.currentCumChance}% до ${nextChance}%.`;
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        }
 
         function addHistoryEntry({ title, tag, type }) {
             const nowStr = new Date().toLocaleString('uk-UA', {
@@ -968,40 +977,56 @@
             if (state.history.length > 40) state.history = state.history.slice(0, 40);
         }
 
-        /**
-         * Рендер карток налаштувань для кожного сектора (Час, Бонус, Вага)
-         */
-        function renderSectorSettings() {
-            const container = document.getElementById('sectorSettingsContainer');
-            const keys = ['hand', 'masturbator', 'dildo', 'chastity', 'urethral'];
-
-            container.innerHTML = keys.map(key => {
-                const cfg = state.sectorsConfig[key];
+        function renderSettingsPanels() {
+            // Налаштування NO CUM секторів
+            const noCumContainer = document.getElementById('noCumSettingsContainer');
+            const noCumKeys = ['hand', 'masturbator', 'dildo', 'chastity', 'urethral'];
+            noCumContainer.innerHTML = noCumKeys.map(key => {
+                const cfg = state.noCumConfig[key];
                 return `
                     <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5">
-                        <div class="flex items-center justify-between mb-2">
+                        <div class="flex items-center justify-between mb-1.5">
                             <span class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
                                 <span class="w-2.5 h-2.5 rounded-full inline-block" style="background-color: ${cfg.color}"></span>
                                 ${escapeHtml(cfg.name)}
                             </span>
-                            <span class="text-[10px] text-slate-500">одиниця: ${cfg.unit}</span>
                         </div>
                         <div class="grid grid-cols-3 gap-2">
                             <div>
                                 <label class="block text-[9px] uppercase text-slate-400 mb-0.5">Час (${cfg.unit})</label>
-                                <input type="number" data-sec-key="${key}" data-field="duration" min="1" max="999" value="${cfg.duration}"
-                                    class="sec-cfg-input w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-white focus:outline-none focus:border-sky-400">
+                                <input type="number" data-group="nocum" data-key="${key}" data-field="duration" min="1" max="999" value="${cfg.duration}"
+                                    class="cfg-input w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-white focus:outline-none">
                             </div>
                             <div>
                                 <label class="block text-[9px] uppercase text-slate-400 mb-0.5">Бонус (+%)</label>
-                                <input type="number" data-sec-key="${key}" data-field="bonus" min="1" max="100" value="${cfg.bonus}"
-                                    class="sec-cfg-input w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-emerald-400 focus:outline-none focus:border-emerald-400">
+                                <input type="number" data-group="nocum" data-key="${key}" data-field="bonus" min="1" max="100" value="${cfg.bonus}"
+                                    class="cfg-input w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-emerald-400 focus:outline-none">
                             </div>
                             <div>
                                 <label class="block text-[9px] uppercase text-slate-400 mb-0.5">Вага (1-10)</label>
-                                <input type="number" data-sec-key="${key}" data-field="weight" min="1" max="10" value="${cfg.weight}"
-                                    class="sec-cfg-input w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-amber-300 focus:outline-none focus:border-amber-400">
+                                <input type="number" data-group="nocum" data-key="${key}" data-field="weight" min="1" max="10" value="${cfg.weight}"
+                                    class="cfg-input w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-amber-300 focus:outline-none">
                             </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Налаштування CUM секторів
+            const cumContainer = document.getElementById('cumSettingsContainer');
+            const cumKeys = ['hand', 'timer', 'masturbator', 'dildo'];
+            cumContainer.innerHTML = cumKeys.map(key => {
+                const cfg = state.cumConfig[key];
+                return `
+                    <div class="flex items-center justify-between bg-slate-900/90 border border-slate-800 rounded-xl px-2.5 py-2">
+                        <span class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full inline-block" style="background-color: ${cfg.color}"></span>
+                            ${escapeHtml(cfg.name)}
+                        </span>
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-[10px] text-slate-400">Вага:</span>
+                            <input type="number" data-group="cum" data-key="${key}" data-field="weight" min="1" max="10" value="${cfg.weight}"
+                                class="cfg-input w-14 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-amber-300 text-center focus:outline-none">
                         </div>
                     </div>
                 `;
@@ -1009,47 +1034,45 @@
         }
 
         function updateUI() {
-            const cumPct = state.currentCumChance;
-            const noCumPct = 100 - cumPct;
+            const cumPct = Math.min(100, Math.max(0, state.currentCumChance));
+            const rem = Math.max(0, 100 - cumPct);
+            const jackassPct = Math.min(rem, Math.max(0, state.jackassChance));
+            const noCumPct = Math.max(0, rem - jackassPct);
 
-            document.getElementById('currentCumText').textContent = `${cumPct}%`;
-            document.getElementById('currentNoCumText').textContent = `${noCumPct}%`;
-            document.getElementById('cumProgressBar').style.width = `${cumPct}%`;
-            document.getElementById('noCumProgressBar').style.width = `${noCumPct}%`;
+            document.getElementById('statCumPct').textContent = `${cumPct}%`;
+            document.getElementById('statNoCumPct').textContent = `${noCumPct}%`;
+            document.getElementById('statJackassPct').textContent = `${jackassPct}%`;
 
-            // Підказка діапазону бонусів з активних секторів
-            const mainSectors = getMainSectors().filter(s => !s.isCum);
-            if (mainSectors.length > 0 && cumPct < 100) {
-                const bonuses = mainSectors.map(s => s.bonus);
-                const minB = Math.min(...bonuses);
-                const maxB = Math.max(...bonuses);
-                document.getElementById('nextStepHint').textContent =
-                    minB === maxB ? `+${minB}% за підхід` : `+${minB}%..+${maxB}% за підхід`;
-            } else {
-                document.getElementById('nextStepHint').textContent = '100% гарантія!';
-            }
+            document.getElementById('barCum').style.width = `${cumPct}%`;
+            document.getElementById('barNoCum').style.width = `${noCumPct}%`;
+            document.getElementById('barJackass').style.width = `${jackassPct}%`;
 
             const daysPassed = Math.max(0, Math.floor((Date.now() - state.lastFullTimestamp) / (1000 * 60 * 60 * 24)));
             document.getElementById('daysBadge').textContent = daysPassed;
             document.getElementById('streakBadge').textContent = state.streak;
             document.getElementById('totalSpinsCount').textContent = state.totalSpins;
 
-            let activeCount = 0;
-            document.querySelectorAll('.toy-toggle').forEach(btn => {
-                const key = btn.dataset.toy;
-                const active = !!state.toys[key];
-                if (active) {
-                    activeCount++;
-                    btn.className = 'toy-toggle flex items-center gap-2 px-3 py-2 rounded-xl border border-amber-500/60 bg-amber-500/15 text-amber-200 text-xs font-bold transition-all text-left shadow-sm';
-                } else {
-                    btn.className = 'toy-toggle flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-800 bg-slate-950/60 text-slate-500 text-xs font-medium transition-all text-left hover:border-slate-700';
-                }
+            // Тогли у під-колесі NO CUM
+            document.querySelectorAll('.nocum-toy-btn').forEach(btn => {
+                const key = btn.dataset.nocumToy;
+                const active = !!state.noCumToys[key];
+                btn.className = active
+                    ? 'nocum-toy-btn px-2.5 py-1.5 rounded-xl border border-blue-400/70 bg-blue-500/20 text-blue-200 text-[11px] font-bold transition flex items-center gap-1.5'
+                    : 'nocum-toy-btn px-2.5 py-1.5 rounded-xl border border-slate-800 bg-slate-950/70 text-slate-500 text-[11px] font-medium transition flex items-center gap-1.5';
             });
-            document.getElementById('activeToysCount').textContent = `${activeCount} з 4 активні`;
 
+            // Тогли у під-колесі CUM
+            document.querySelectorAll('.cum-toy-btn').forEach(btn => {
+                const key = btn.dataset.cumToy;
+                const active = !!state.cumToys[key];
+                btn.className = active
+                    ? 'cum-toy-btn px-2.5 py-1.5 rounded-xl border border-amber-400/70 bg-amber-500/20 text-amber-200 text-[11px] font-bold transition flex items-center gap-1.5'
+                    : 'cum-toy-btn px-2.5 py-1.5 rounded-xl border border-slate-800 bg-slate-950/70 text-slate-500 text-[11px] font-medium transition flex items-center gap-1.5';
+            });
+
+            // Активна картка завдання
             const taskCard = document.getElementById('pendingTaskCard');
             const wheelSection = document.getElementById('mainWheelSection');
-
             if (state.pendingTask) {
                 taskCard.classList.remove('hidden');
                 wheelSection.classList.add('opacity-40', 'pointer-events-none');
@@ -1063,16 +1086,17 @@
 
             // Заповнення полів налаштувань
             document.getElementById('baseChanceInput').value = state.baseChance;
+            document.getElementById('jackassChanceInput').value = state.jackassChance;
             document.getElementById('failKeepRatioInput').value = String(state.failKeepRatio);
-            document.getElementById('ruinedWeightInput').value = state.ruinedWeight;
             document.getElementById('sprintSecondsInput').value = state.sprintSeconds;
-            renderSectorSettings();
+            document.getElementById('cumRuinedWeightInput').value = state.cumRuinedWeight;
+            renderSettingsPanels();
 
             renderHistory();
-            drawGenericWheel(canvas, ctx, getMainSectors(), currentRotation, 11);
+            drawWheel(mainCanvas, mainCtx, getMainSectors(), rotMain, 12);
 
-            if (state.pendingFinalSpin) {
-                openFinalWheelModal();
+            if (state.pendingSubWheel) {
+                openSubWheelModal(state.pendingSubWheel);
             }
         }
 
@@ -1114,18 +1138,28 @@
             return div.innerHTML;
         }
 
-        document.querySelectorAll('.toy-toggle').forEach(btn => {
+        // Перемикачі іграшок прямо у під-колесах
+        document.querySelectorAll('.nocum-toy-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 if (isSpinning) return;
-                const key = btn.dataset.toy;
-                state.toys[key] = !state.toys[key];
+                const key = btn.dataset.nocumToy;
+                state.noCumToys[key] = !state.noCumToys[key];
                 saveState();
                 updateUI();
             });
         });
 
-        spinBtn.addEventListener('click', spinMainWheel);
+        document.querySelectorAll('.cum-toy-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (isSpinning) return;
+                const key = btn.dataset.cumToy;
+                state.cumToys[key] = !state.cumToys[key];
+                saveState();
+                updateUI();
+            });
+        });
 
+        // Вкладки
         const tabHistoryBtn = document.getElementById('tabHistoryBtn');
         const tabSettingsBtn = document.getElementById('tabSettingsBtn');
         const historyPanel = document.getElementById('historyPanel');
@@ -1153,32 +1187,40 @@
             tabHistoryBtn.classList.add('text-slate-400');
         });
 
-        // Збереження всіх налаштувань
+        // Збереження налаштувань
         document.getElementById('saveSettingsBtn').addEventListener('click', () => {
             const base = parseInt(document.getElementById('baseChanceInput').value, 10) || 10;
+            const jackass = parseInt(document.getElementById('jackassChanceInput').value, 10);
             const failKeep = parseInt(document.getElementById('failKeepRatioInput').value, 10);
-            const ruined = parseInt(document.getElementById('ruinedWeightInput').value, 10);
             const sprint = parseInt(document.getElementById('sprintSecondsInput').value, 10) || 20;
+            const ruinedW = parseInt(document.getElementById('cumRuinedWeightInput').value, 10);
 
             state.baseChance = Math.min(90, Math.max(1, base));
+            state.jackassChance = isNaN(jackass) ? 5 : Math.min(50, Math.max(0, jackass));
             state.failKeepRatio = isNaN(failKeep) ? 50 : failKeep;
-            state.ruinedWeight = isNaN(ruined) ? 25 : Math.min(85, Math.max(0, ruined));
             state.sprintSeconds = Math.min(120, Math.max(5, sprint));
+            state.cumRuinedWeight = isNaN(ruinedW) ? 2 : Math.min(10, Math.max(0, ruinedW));
 
-            // Зчитуємо налаштування кожного сектора
-            document.querySelectorAll('.sec-cfg-input').forEach(inp => {
-                const key = inp.dataset.secKey;
+            document.querySelectorAll('.cfg-input').forEach(inp => {
+                const group = inp.dataset.group;
+                const key = inp.dataset.key;
                 const field = inp.dataset.field;
                 let val = parseInt(inp.value, 10);
                 if (isNaN(val) || val < 1) val = 1;
                 if (field === 'weight' && val > 10) val = 10;
                 if (field === 'bonus' && val > 100) val = 100;
                 if (field === 'duration' && val > 999) val = 999;
-                state.sectorsConfig[key][field] = val;
+
+                if (group === 'nocum') state.noCumConfig[key][field] = val;
+                if (group === 'cum') state.cumConfig[key][field] = val;
             });
 
             if (state.currentCumChance < state.baseChance) {
                 state.currentCumChance = state.baseChance;
+            }
+            const maxCum = 100 - state.jackassChance;
+            if (state.currentCumChance > maxCum) {
+                state.currentCumChance = maxCum;
             }
 
             saveState();
@@ -1186,25 +1228,25 @@
             showToast('Усі налаштування збережено!');
         });
 
-        // Скидання налаштувань до стандартних
         document.getElementById('resetDefaultsBtn').addEventListener('click', () => {
             openConfirm(
-                'Повернути стандартні налаштування?',
-                'Час, бонуси та частота секторів повернуться до початкових значень. Поточний прогрес циклу збережеться.',
+                'Повернути стандартні параметри?',
+                'Усі часи, бонуси та ваги повернуться до початкових значень.',
                 () => {
                     state.baseChance = 10;
+                    state.jackassChance = 5;
                     state.failKeepRatio = 50;
-                    state.ruinedWeight = 25;
                     state.sprintSeconds = 20;
-                    state.sectorsConfig = JSON.parse(JSON.stringify(defaultSectorsConfig));
+                    state.cumRuinedWeight = 2;
+                    state.noCumConfig = JSON.parse(JSON.stringify(defaultNoCumConfig));
+                    state.cumConfig = JSON.parse(JSON.stringify(defaultCumConfig));
                     saveState();
                     updateUI();
-                    showToast('Стандартні параметри відновлено');
+                    showToast('Параметри відновлено');
                 }
             );
         });
 
-        // Скидання поточного циклу
         document.getElementById('resetProgressBtn').addEventListener('click', () => {
             openConfirm(
                 'Скинути поточний цикл?',
@@ -1213,8 +1255,9 @@
                     state.currentCumChance = state.baseChance;
                     state.streak = 0;
                     state.pendingTask = null;
-                    state.pendingFinalSpin = false;
+                    state.pendingSubWheel = null;
                     state.lastFullTimestamp = Date.now();
+                    closeAllModals();
                     saveState();
                     updateUI();
                     showToast('Цикл перезапущено');
@@ -1239,7 +1282,7 @@
         });
 
         window.addEventListener('resize', () => {
-            drawGenericWheel(canvas, ctx, getMainSectors(), currentRotation, 11);
+            drawWheel(mainCanvas, mainCtx, getMainSectors(), rotMain, 12);
         });
 
         window.onload = () => {
