@@ -45,6 +45,7 @@ export function getNoCumSectors(state) {
 
     const sectors = [];
 
+    // Built-in timed activities
     activeTimedKeys.forEach(key => {
         const cfg = state.noCumConfig[key];
         const categoryWeight = Math.max(1, cfg.weight);
@@ -73,6 +74,30 @@ export function getNoCumSectors(state) {
         });
     });
 
+    // Custom user-added NO CUM activities (also scaled by 5-minute tiers)
+    (state.customNoCumItems || []).forEach(item => {
+        if (!item.enabled) return;
+        const categoryWeight = Math.max(1, item.weight || 3);
+        const cleanName = (item.name || 'Custom').trim();
+
+        tiers.forEach(tier => {
+            const weight = categoryWeight * (tier.weightMult / totalTierMult);
+            const bonus = Math.max(1, (item.baseBonus || 12) + tier.bonusAdd);
+
+            sectors.push({
+                id: `${item.id}_${tier.mins}`,
+                isChastityTrigger: false,
+                label: `${cleanName} · ${tier.mins}m`,
+                title: `${cleanName} · ${tier.mins} min`,
+                desc: `Custom session (${cleanName}) for ${tier.mins} minutes right to the brink, then stop without releasing.`,
+                bonus,
+                weight,
+                color: item.color || '#0284c7'
+            });
+        });
+    });
+
+    // Built-in Chastity Lock trigger
     if (state.noCumToys.chastity) {
         const cfg = state.noCumConfig.chastity;
         sectors.push({
@@ -161,6 +186,20 @@ export function getCumSectors(state) {
             resetType: 'full_chastity'
         });
     }
+
+    // Custom user-added CUM Finales
+    (state.customCumItems || []).forEach(item => {
+        const cleanName = (item.name || 'Custom Finale').trim();
+        sectors.push({
+            id: item.id,
+            label: cleanName,
+            title: `✨ ${cleanName}`,
+            desc: (item.desc || 'Custom finale reward! Complete according to your rule, then Cum chance resets to base.').trim(),
+            weight: Math.max(1, item.weight || 3),
+            color: item.color || '#10b981',
+            resetType: 'full'
+        });
+    });
 
     if (state.cumRuinedWeight > 0) {
         sectors.push({
