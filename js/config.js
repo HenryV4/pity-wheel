@@ -6,11 +6,11 @@ export const WHEEL_PALETTE = [
 ];
 
 export const defaultNoCumConfig = {
-    hand:        { name: '✋ Hand Edging', label: 'Hand', baseBonus: 10, weight: 5, color: '#2563eb' },
-    masturbator: { name: '🔦 Masturbator', label: 'Sleeve', baseBonus: 14, weight: 4, color: '#7c3aed' },
-    dildo:       { name: '🍆 Dildo Play', label: 'Dildo', baseBonus: 14, weight: 3, color: '#db2777' },
-    chastity:    { name: '🔒 Chastity Lock', label: 'Chastity', baseBonus: 18, weight: 3, color: '#0d9488' },
-    urethral:    { name: '🧪 Urethral Sound', label: 'Urethral', baseBonus: 20, weight: 2, color: '#4f46e5' }
+    hand:        { name: '✋ Hand Edging', label: 'Hand', baseBonus: 6, weight: 5, color: '#2563eb' },
+    masturbator: { name: '🔦 Masturbator', label: 'Sleeve', baseBonus: 10, weight: 4, color: '#7c3aed' },
+    dildo:       { name: '🍆 Dildo Play', label: 'Dildo', baseBonus: 10, weight: 3, color: '#db2777' },
+    chastity:    { name: '🔒 Chastity Lock', label: 'Chastity', baseBonus: 15, weight: 3, color: '#0d9488' },
+    urethral:    { name: '🧪 Urethral Sound', label: 'Urethral', baseBonus: 16, weight: 2, color: '#4f46e5' }
 };
 
 export const defaultCumConfig = {
