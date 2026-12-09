@@ -72,6 +72,33 @@ function escapeHtml(str) {
     return div.innerHTML;
 }
 
+// ACTIVE COUNT HELPERS (Guarantees at least 1 active option per sub-wheel)
+function getActiveNoCumCount() {
+    const builtInKeys = ['hand', 'masturbator', 'dildo', 'chastity', 'urethral'];
+    let count = builtInKeys.reduce((acc, k) => acc + (state.noCumToys[k] ? 1 : 0), 0);
+    count += (state.customNoCumItems || []).reduce((acc, item) => acc + (item.enabled ? 1 : 0), 0);
+    return count;
+}
+
+function getActiveCumCount() {
+    const builtInKeys = ['hand', 'timer', 'masturbator', 'dildo', 'urethral', 'postChastity'];
+    let count = builtInKeys.reduce((acc, k) => acc + (state.cumToys[k] ? 1 : 0), 0);
+    if (state.cumRuinedWeight > 0 && state.cumToys.ruined !== false) {
+        count += 1;
+    }
+    count += (state.customCumItems || []).reduce((acc, item) => acc + (item.enabled ? 1 : 0), 0);
+    return count;
+}
+
+function ensureAtLeastOneActive() {
+    if (getActiveNoCumCount() < 1) {
+        state.noCumToys.hand = true;
+    }
+    if (getActiveCumCount() < 1) {
+        state.cumToys.hand = true;
+    }
+}
+
 function runSpinAnimation({ canvasEl, ctxEl, sectors, getRot, setRot, btnEl, fontSize, onDone }) {
     if (isSpinning) return;
     isSpinning = true;
@@ -484,6 +511,7 @@ function closeAllModals() {
 
 function openSubWheelModal(type) {
     closeAllModals();
+    ensureAtLeastOneActive();
     if (type === 'nocum') {
         const modal = document.getElementById('noCumModal');
         modal.classList.remove('hidden');
@@ -498,6 +526,7 @@ function openSubWheelModal(type) {
         modal.classList.add('flex');
         document.getElementById('cumResultBox').classList.add('hidden');
         document.getElementById('spinCumBtn').disabled = false;
+        renderCumToyButtons();
         drawWheel(cumCanvas, cumCtx, getCumSectors(state), rotCum, 10);
     } else if (type === 'chastity_nocum' || type === 'chastity_cum' || type === 'chastity_penalty') {
         const mode = type === 'chastity_cum' ? 'cum' : type === 'chastity_penalty' ? 'penalty' : 'nocum';
@@ -537,21 +566,23 @@ function openSubWheelModal(type) {
 }
 
 function updateTimeFormulaLabel() {
-    const tiers = buildDynamicTimeTiers(state.availableMinutes);
+    const tiers = buildDynamicTimeTiers(state.minMinutes, state.maxMinutes);
+    const minT = tiers[0].mins;
     const maxT = tiers[tiers.length - 1].mins;
     const label = document.getElementById('formulaSummaryLabel');
-    label.textContent = maxT <= 3
-        ? '3m session (single tier)'
-        : `3m – ${maxT}m in 2m steps (${tiers.length} tiers, 3m highest odds)`;
+    label.textContent = minT === maxT
+        ? `${minT}m session (fixed duration)`
+        : `${minT}m – ${maxT}m in 2m steps (${tiers.length} tiers, ${minT}m highest odds)`;
 }
 
 function renderNoCumToyButtons() {
     const grid = document.getElementById('noCumToysGrid');
     const builtInToys = [
-        { key: 'masturbator', icon: '🔦', label: 'Masturbator', type: 'builtin' },
-        { key: 'dildo', icon: '🍆', label: 'Dildo', type: 'builtin' },
-        { key: 'chastity', icon: '🔒', label: 'Chastity', type: 'builtin' },
-        { key: 'urethral', icon: '🧪', label: 'Urethral', type: 'builtin' }
+        { key: 'hand', icon: '✋', label: 'Hand' },
+        { key: 'masturbator', icon: '🔦', label: 'Masturbator' },
+        { key: 'dildo', icon: '🍆', label: 'Dildo' },
+        { key: 'chastity', icon: '🔒', label: 'Chastity' },
+        { key: 'urethral', icon: '🧪', label: 'Urethral' }
     ];
 
     const builtInHtml = builtInToys.map(t => {
@@ -581,6 +612,50 @@ function renderNoCumToyButtons() {
     grid.innerHTML = builtInHtml + customHtml;
 }
 
+function renderCumToyButtons() {
+    const grid = document.getElementById('cumToysGrid');
+    const sec = state.sprintSeconds || 20;
+
+    const builtInFinales = [
+        { key: 'hand', icon: '🏆', label: 'Full · Hand' },
+        { key: 'timer', icon: '⏱️', label: `Sprint ${sec}s` },
+        { key: 'masturbator', icon: '🔦', label: 'Masturbator' },
+        { key: 'dildo', icon: '🍆', label: 'Dildo' },
+        { key: 'urethral', icon: '🧪', label: 'Urethral' },
+        { key: 'postChastity', icon: '🔒', label: 'Any + Lock' }
+    ];
+
+    if (state.cumRuinedWeight > 0) {
+        builtInFinales.push({ key: 'ruined', icon: '💔', label: 'Ruined' });
+    }
+
+    const builtInHtml = builtInFinales.map(t => {
+        const active = t.key === 'ruined' ? state.cumToys.ruined !== false : !!state.cumToys[t.key];
+        const cls = active
+            ? 'border-amber-400/70 bg-amber-500/20 text-amber-200 font-bold'
+            : 'border-slate-800 bg-slate-950/70 text-slate-500 font-medium';
+        return `
+            <button type="button" data-cum-toy="${t.key}" class="cum-toy-btn px-2.5 py-1.5 rounded-xl border text-[11px] transition flex items-center gap-1.5 ${cls}">
+                <span>${t.icon}</span><span class="truncate">${t.label}</span>
+            </button>
+        `;
+    }).join('');
+
+    const customHtml = (state.customCumItems || []).map(item => {
+        const active = !!item.enabled;
+        const cls = active
+            ? 'border-emerald-400/70 bg-emerald-500/20 text-emerald-200 font-bold'
+            : 'border-slate-800 bg-slate-950/70 text-slate-500 font-medium';
+        return `
+            <button type="button" data-custom-cum-id="${item.id}" class="custom-cum-toy-btn px-2.5 py-1.5 rounded-xl border text-[11px] transition flex items-center gap-1.5 ${cls}">
+                <span>✨</span><span class="truncate">${escapeHtml(item.name || 'Custom Finale')}</span>
+            </button>
+        `;
+    }).join('');
+
+    grid.innerHTML = builtInHtml + customHtml;
+}
+
 function addHistoryEntry({ title, tag, type }) {
     const nowStr = new Date().toLocaleString('en-US', {
         month: 'short',
@@ -599,7 +674,7 @@ function renderSettingsPanels() {
     const noCumKeys = ['hand', 'masturbator', 'dildo', 'chastity', 'urethral'];
     const builtInNoCumHtml = noCumKeys.map(key => {
         const cfg = state.noCumConfig[key];
-        const durationBadge = key === 'chastity' ? '4th Wheel' : '15m..Max';
+        const durationBadge = key === 'chastity' ? '4th Wheel' : 'Min..Max';
         return `
             <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5">
                 <div class="flex items-center justify-between mb-1.5">
@@ -764,6 +839,8 @@ function renderHistory() {
 }
 
 function updateUI() {
+    ensureAtLeastOneActive();
+
     const cumPct = Math.min(100, Math.max(0, state.currentCumChance));
     const rem = Math.max(0, 100 - cumPct);
     const jackassPct = Math.min(rem, Math.max(0, state.jackassChance));
@@ -782,20 +859,17 @@ function updateUI() {
     document.getElementById('streakBadge').textContent = state.streak;
     document.getElementById('totalSpinsCount').textContent = state.totalSpins;
 
+    const minMinInp = document.getElementById('minMinutesInput');
+    if (document.activeElement !== minMinInp) {
+        minMinInp.value = state.minMinutes || 3;
+    }
     const maxMinInp = document.getElementById('maxMinutesInput');
     if (document.activeElement !== maxMinInp) {
-        maxMinInp.value = state.availableMinutes || 15;
+        maxMinInp.value = state.maxMinutes || 15;
     }
     updateTimeFormulaLabel();
     renderNoCumToyButtons();
-
-    document.querySelectorAll('.cum-toy-btn').forEach(btn => {
-        const key = btn.dataset.cumToy;
-        const active = !!state.cumToys[key];
-        btn.className = active
-            ? 'cum-toy-btn px-2.5 py-1.5 rounded-xl border border-amber-400/70 bg-amber-500/20 text-amber-200 text-[11px] font-bold transition flex items-center gap-1.5'
-            : 'cum-toy-btn px-2.5 py-1.5 rounded-xl border border-slate-800 bg-slate-950/70 text-slate-500 text-[11px] font-medium transition flex items-center gap-1.5';
-    });
+    renderCumToyButtons();
 
     const failToggleBtn = document.getElementById('failChastityToggleBtn');
     const failStatusTxt = document.getElementById('failChastityStatusText');
@@ -945,6 +1019,7 @@ document.getElementById('noCumSettingsContainer').addEventListener('click', (e) 
     syncAllDynamicInputsFromDOM();
     const idx = parseInt(btn.dataset.removeNocumIdx, 10);
     state.customNoCumItems.splice(idx, 1);
+    ensureAtLeastOneActive();
     saveState(state);
     renderSettingsPanels();
     showToast('Activity removed');
@@ -959,6 +1034,7 @@ document.getElementById('addCumItemBtn').addEventListener('click', () => {
         name: `Custom Finale #${count}`,
         desc: 'Complete your custom release challenge, then Cum chance resets to base.',
         weight: 3,
+        enabled: true,
         color
     });
     saveState(state);
@@ -972,6 +1048,7 @@ document.getElementById('cumSettingsContainer').addEventListener('click', (e) =>
     syncAllDynamicInputsFromDOM();
     const idx = parseInt(btn.dataset.removeCumIdx, 10);
     state.customCumItems.splice(idx, 1);
+    ensureAtLeastOneActive();
     saveState(state);
     renderSettingsPanels();
     showToast('Finale removed');
@@ -1007,24 +1084,57 @@ document.getElementById('chastitySettingsContainer').addEventListener('click', (
     showToast('Tier removed');
 });
 
-// MODAL TOGGLE LISTENERS
+// TIME RANGE LISTENERS (Min - Max minutes)
+const minMinutesInput = document.getElementById('minMinutesInput');
 const maxMinutesInput = document.getElementById('maxMinutesInput');
-maxMinutesInput.addEventListener('input', () => {
+
+minMinutesInput.addEventListener('input', () => {
     if (isSpinning) return;
-    const raw = parseInt(maxMinutesInput.value, 10);
-    if (!isNaN(raw) && raw >= 3) {
-        state.availableMinutes = Math.min(300, raw);
+    const raw = parseInt(minMinutesInput.value, 10);
+    if (!isNaN(raw) && raw >= 1) {
+        state.minMinutes = Math.min(300, raw);
         saveState(state);
         updateTimeFormulaLabel();
         drawWheel(noCumCanvas, noCumCtx, getNoCumSectors(state), rotNoCum, 10);
     }
 });
+
+minMinutesInput.addEventListener('blur', () => {
+    let minVal = parseInt(minMinutesInput.value, 10);
+    if (isNaN(minVal) || minVal < 1) minVal = 1;
+    if (minVal > 300) minVal = 300;
+    state.minMinutes = minVal;
+    if (state.maxMinutes < minVal) {
+        state.maxMinutes = minVal;
+        maxMinutesInput.value = minVal;
+    }
+    minMinutesInput.value = minVal;
+    saveState(state);
+    updateTimeFormulaLabel();
+    drawWheel(noCumCanvas, noCumCtx, getNoCumSectors(state), rotNoCum, 10);
+});
+
+maxMinutesInput.addEventListener('input', () => {
+    if (isSpinning) return;
+    const raw = parseInt(maxMinutesInput.value, 10);
+    if (!isNaN(raw) && raw >= 1) {
+        state.maxMinutes = Math.min(300, raw);
+        saveState(state);
+        updateTimeFormulaLabel();
+        drawWheel(noCumCanvas, noCumCtx, getNoCumSectors(state), rotNoCum, 10);
+    }
+});
+
 maxMinutesInput.addEventListener('blur', () => {
-    let val = parseInt(maxMinutesInput.value, 10);
-    if (isNaN(val) || val < 3) val = 3;
-    if (val > 300) val = 300;
-    state.availableMinutes = val;
-    maxMinutesInput.value = val;
+    let maxVal = parseInt(maxMinutesInput.value, 10);
+    if (isNaN(maxVal) || maxVal < 1) maxVal = 1;
+    if (maxVal > 300) maxVal = 300;
+    state.maxMinutes = maxVal;
+    if (state.minMinutes > maxVal) {
+        state.minMinutes = maxVal;
+        minMinutesInput.value = maxVal;
+    }
+    maxMinutesInput.value = maxVal;
     saveState(state);
     updateTimeFormulaLabel();
     drawWheel(noCumCanvas, noCumCtx, getNoCumSectors(state), rotNoCum, 10);
@@ -1037,13 +1147,18 @@ document.getElementById('failChastityToggleBtn').addEventListener('click', () =>
     updateUI();
 });
 
-// Delegated toy toggle in NO CUM modal (handles both built-in & custom items)
+// Delegated toy toggle in NO CUM modal (all options toggleable, minimum 1 active)
 document.getElementById('noCumToysGrid').addEventListener('click', (e) => {
     if (isSpinning) return;
     const builtInBtn = e.target.closest('.nocum-toy-btn');
     if (builtInBtn) {
         const key = builtInBtn.dataset.nocumToy;
-        state.noCumToys[key] = !state.noCumToys[key];
+        const nextVal = !state.noCumToys[key];
+        if (!nextVal && getActiveNoCumCount() <= 1) {
+            showToast('At least 1 activity must stay active!');
+            return;
+        }
+        state.noCumToys[key] = nextVal;
         saveState(state);
         updateUI();
         return;
@@ -1054,21 +1169,51 @@ document.getElementById('noCumToysGrid').addEventListener('click', (e) => {
         const id = customBtn.dataset.customNocumId;
         const item = state.customNoCumItems.find(x => x.id === id);
         if (item) {
-            item.enabled = !item.enabled;
+            const nextVal = !item.enabled;
+            if (!nextVal && getActiveNoCumCount() <= 1) {
+                showToast('At least 1 activity must stay active!');
+                return;
+            }
+            item.enabled = nextVal;
             saveState(state);
             updateUI();
         }
     }
 });
 
-document.querySelectorAll('.cum-toy-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-        if (isSpinning) return;
-        const key = btn.dataset.cumToy;
-        state.cumToys[key] = !state.cumToys[key];
+// Delegated finale toggle in CUM modal (all built-in + custom toggleable, minimum 1 active)
+document.getElementById('cumToysGrid').addEventListener('click', (e) => {
+    if (isSpinning) return;
+    const builtInBtn = e.target.closest('.cum-toy-btn');
+    if (builtInBtn) {
+        const key = builtInBtn.dataset.cumToy;
+        const curVal = key === 'ruined' ? state.cumToys.ruined !== false : !!state.cumToys[key];
+        const nextVal = !curVal;
+        if (!nextVal && getActiveCumCount() <= 1) {
+            showToast('At least 1 finale must stay active!');
+            return;
+        }
+        state.cumToys[key] = nextVal;
         saveState(state);
         updateUI();
-    });
+        return;
+    }
+
+    const customBtn = e.target.closest('.custom-cum-toy-btn');
+    if (customBtn) {
+        const id = customBtn.dataset.customCumId;
+        const item = state.customCumItems.find(x => x.id === id);
+        if (item) {
+            const nextVal = !item.enabled;
+            if (!nextVal && getActiveCumCount() <= 1) {
+                showToast('At least 1 finale must stay active!');
+                return;
+            }
+            item.enabled = nextVal;
+            saveState(state);
+            updateUI();
+        }
+    }
 });
 
 // Tabs
@@ -1122,6 +1267,7 @@ document.getElementById('saveSettingsBtn').addEventListener('click', () => {
     state.failWeights.mercy = Math.min(10, Math.max(1, fMercy));
 
     syncAllDynamicInputsFromDOM();
+    ensureAtLeastOneActive();
 
     if (state.currentCumChance < state.baseChance) {
         state.currentCumChance = state.baseChance;
@@ -1146,12 +1292,15 @@ document.getElementById('resetDefaultsBtn').addEventListener('click', () => {
             state.failKeepRatio = 50;
             state.sprintSeconds = 20;
             state.cumRuinedWeight = 2;
+            state.minMinutes = 3;
+            state.maxMinutes = 15;
             state.failWeights = { ...defaultFailWeights };
             state.noCumConfig = JSON.parse(JSON.stringify(defaultNoCumConfig));
             state.cumConfig = JSON.parse(JSON.stringify(defaultCumConfig));
             state.customNoCumItems = [];
             state.customCumItems = [];
             state.chastityTiers = JSON.parse(JSON.stringify(defaultChastityTiers));
+            ensureAtLeastOneActive();
             saveState(state);
             updateUI();
             showToast('Defaults restored');
