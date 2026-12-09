@@ -3,13 +3,13 @@ export function calcReducedChance(state, current) {
     return Math.max(state.baseChance, kept);
 }
 
-export function buildDynamicTimeTiers(rawMax) {
-    const minMins = 3;
+export function buildDynamicTimeTiers(rawMin, rawMax) {
     const step = 2;
-    const clamped = Math.max(minMins, Math.min(300, rawMax || 15));
+    const minMins = Math.max(1, Math.min(300, parseInt(rawMin, 10) || 3));
+    const maxMins = Math.max(minMins, Math.min(300, parseInt(rawMax, 10) || 15));
 
     const durations = [];
-    for (let m = minMins; m <= clamped; m += step) {
+    for (let m = minMins; m <= maxMins; m += step) {
         durations.push(m);
     }
     if (!durations.length) durations.push(minMins);
@@ -18,7 +18,7 @@ export function buildDynamicTimeTiers(rawMax) {
     return durations.map((mins, idx) => {
         const progress = n === 1 ? 0 : idx / (n - 1);
         const weightMult = 1.0 - 0.75 * progress;
-        const bonusAdd = Math.round((mins - minMins) / 3);
+        const bonusAdd = Math.round(Math.max(0, mins - 3) / 3);
         return { mins, weightMult, bonusAdd };
     });
 }
@@ -37,17 +37,18 @@ export function getMainSectors(state) {
 }
 
 export function getNoCumSectors(state) {
-    const tiers = buildDynamicTimeTiers(state.availableMinutes);
+    const tiers = buildDynamicTimeTiers(state.minMinutes, state.maxMinutes);
     const totalTierMult = tiers.reduce((acc, t) => acc + t.weightMult, 0);
 
-    const activeTimedKeys = ['hand'];
+    const activeTimedKeys = [];
+    if (state.noCumToys.hand) activeTimedKeys.push('hand');
     if (state.noCumToys.masturbator) activeTimedKeys.push('masturbator');
     if (state.noCumToys.dildo) activeTimedKeys.push('dildo');
     if (state.noCumToys.urethral) activeTimedKeys.push('urethral');
 
     const sectors = [];
 
-    // Built-in timed activities
+    // Built-in timed activities (all optional)
     activeTimedKeys.forEach(key => {
         const cfg = state.noCumConfig[key];
         const categoryWeight = Math.max(1, cfg.weight);
@@ -76,7 +77,7 @@ export function getNoCumSectors(state) {
         });
     });
 
-    // Custom user-added NO CUM activities (also scaled by 2-minute tiers from 3m)
+    // Custom user-added NO CUM activities (optional, scaled across Min–Max tiers)
     (state.customNoCumItems || []).forEach(item => {
         if (!item.enabled) return;
         const categoryWeight = Math.max(1, item.weight || 3);
@@ -99,7 +100,7 @@ export function getNoCumSectors(state) {
         });
     });
 
-    // Built-in Chastity Lock trigger
+    // Built-in Chastity Lock trigger (optional)
     if (state.noCumToys.chastity) {
         const cfg = state.noCumConfig.chastity;
         sectors.push({
@@ -114,14 +115,31 @@ export function getNoCumSectors(state) {
         });
     }
 
+    // Safety fallback so wheel is never empty
+    if (!sectors.length) {
+        const cfg = state.noCumConfig.hand;
+        const tier = tiers[0];
+        sectors.push({
+            id: `hand_${tier.mins}`,
+            isChastityTrigger: false,
+            label: `${cfg.label} · ${tier.mins}m`,
+            title: `${cfg.label} · ${tier.mins} min`,
+            desc: `Edge with your hand for ${tier.mins} minutes right to the brink, then stop and walk away without releasing.`,
+            bonus: Math.max(1, cfg.baseBonus + tier.bonusAdd),
+            weight: 1,
+            color: cfg.color
+        });
+    }
+
     return sectors;
 }
 
 export function getCumSectors(state) {
     const sec = state.sprintSeconds || 20;
+    const sectors = [];
 
-    const sectors = [
-        {
+    if (state.cumToys.hand) {
+        sectors.push({
             id: 'hand',
             label: state.cumConfig.hand.label,
             title: '🏆 Full Release (Hand)',
@@ -129,8 +147,11 @@ export function getCumSectors(state) {
             weight: Math.max(1, state.cumConfig.hand.weight),
             color: state.cumConfig.hand.color,
             resetType: 'full'
-        },
-        {
+        });
+    }
+
+    if (state.cumToys.timer) {
+        sectors.push({
             id: 'timer',
             label: `Sprint ${sec}s`,
             title: `⏱️ Sprint Finale (${sec} sec)`,
@@ -138,8 +159,8 @@ export function getCumSectors(state) {
             weight: Math.max(1, state.cumConfig.timer.weight),
             color: state.cumConfig.timer.color,
             resetType: 'full'
-        }
-    ];
+        });
+    }
 
     if (state.cumToys.masturbator) {
         sectors.push({
@@ -177,7 +198,7 @@ export function getCumSectors(state) {
         });
     }
 
-    if (state.cumToys.chastity) {
+    if (state.cumToys.postChastity) {
         sectors.push({
             id: 'postChastity',
             label: '🔒 Any + Lock Wheel',
@@ -189,8 +210,9 @@ export function getCumSectors(state) {
         });
     }
 
-    // Custom user-added CUM Finales
+    // Custom user-added CUM Finales (optional via item.enabled)
     (state.customCumItems || []).forEach(item => {
+        if (!item.enabled) return;
         const cleanName = (item.name || 'Custom Finale').trim();
         sectors.push({
             id: item.id,
@@ -203,7 +225,7 @@ export function getCumSectors(state) {
         });
     });
 
-    if (state.cumRuinedWeight > 0) {
+    if (state.cumRuinedWeight > 0 && state.cumToys.ruined !== false) {
         sectors.push({
             id: 'ruined',
             label: 'RUINED',
@@ -212,6 +234,19 @@ export function getCumSectors(state) {
             weight: state.cumRuinedWeight,
             color: '#e11d48',
             resetType: 'partial'
+        });
+    }
+
+    // Safety fallback so wheel is never empty
+    if (!sectors.length) {
+        sectors.push({
+            id: 'hand',
+            label: state.cumConfig.hand.label,
+            title: '🏆 Full Release (Hand)',
+            desc: 'Earned full orgasm with zero restrictions. Cum chance resets to base afterward.',
+            weight: 1,
+            color: state.cumConfig.hand.color,
+            resetType: 'full'
         });
     }
 
