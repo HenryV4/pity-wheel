@@ -42,13 +42,28 @@ export const defaultState = {
     failKeepRatio: 50,
     sprintSeconds: 20,
     cumRuinedWeight: 2,
-    availableMinutes: 15,
+    minMinutes: 3,
+    maxMinutes: 15,
     currentCumChance: 10,
     streak: 0,
     totalSpins: 0,
     lastFullTimestamp: Date.now(),
-    noCumToys: { masturbator: true, dildo: false, chastity: true, urethral: false },
-    cumToys:   { masturbator: true, dildo: false, urethral: false, chastity: true },
+    noCumToys: {
+        hand: true,
+        masturbator: true,
+        dildo: false,
+        chastity: true,
+        urethral: false
+    },
+    cumToys: {
+        hand: true,
+        timer: true,
+        masturbator: true,
+        dildo: false,
+        urethral: false,
+        postChastity: true,
+        ruined: true
+    },
     failChastityAvailable: true,
     failWeights: { ...defaultFailWeights },
     noCumConfig: JSON.parse(JSON.stringify(defaultNoCumConfig)),
@@ -83,16 +98,51 @@ export function loadState() {
             });
         }
 
+        const minMinutes = Math.max(1, Math.min(300, parseInt(parsed.minMinutes, 10) || 3));
+        const rawMax = parsed.maxMinutes ?? parsed.availableMinutes ?? 15;
+        const maxMinutes = Math.max(minMinutes, Math.min(300, parseInt(rawMax, 10) || 15));
+
+        const mergedNoCumToys = { ...defaultState.noCumToys, ...(parsed.noCumToys || {}) };
+        const mergedCumToys = { ...defaultState.cumToys, ...(parsed.cumToys || {}) };
+        if (parsed.cumToys && typeof parsed.cumToys.chastity === 'boolean' && parsed.cumToys.postChastity === undefined) {
+            mergedCumToys.postChastity = parsed.cumToys.chastity;
+        }
+
+        const customNoCumItems = Array.isArray(parsed.customNoCumItems)
+            ? parsed.customNoCumItems.map(item => ({ ...item, enabled: item.enabled !== false }))
+            : [];
+
+        const customCumItems = Array.isArray(parsed.customCumItems)
+            ? parsed.customCumItems.map(item => ({ ...item, enabled: item.enabled !== false }))
+            : [];
+
+        const hasAnyNoCum = Object.values(mergedNoCumToys).some(Boolean) || customNoCumItems.some(x => x.enabled);
+        if (!hasAnyNoCum) mergedNoCumToys.hand = true;
+
+        const ruinedW = parsed.cumRuinedWeight !== undefined ? parsed.cumRuinedWeight : defaultState.cumRuinedWeight;
+        const hasAnyCum =
+            mergedCumToys.hand ||
+            mergedCumToys.timer ||
+            mergedCumToys.masturbator ||
+            mergedCumToys.dildo ||
+            mergedCumToys.urethral ||
+            mergedCumToys.postChastity ||
+            (ruinedW > 0 && mergedCumToys.ruined) ||
+            customCumItems.some(x => x.enabled);
+        if (!hasAnyCum) mergedCumToys.hand = true;
+
         return {
             ...JSON.parse(JSON.stringify(defaultState)),
             ...parsed,
-            noCumToys: { ...defaultState.noCumToys, ...(parsed.noCumToys || {}) },
-            cumToys: { ...defaultState.cumToys, ...(parsed.cumToys || {}) },
+            minMinutes,
+            maxMinutes,
+            noCumToys: mergedNoCumToys,
+            cumToys: mergedCumToys,
             failWeights: { ...defaultFailWeights, ...(parsed.failWeights || {}) },
             noCumConfig: mergedNoCum,
             cumConfig: mergedCum,
-            customNoCumItems: Array.isArray(parsed.customNoCumItems) ? parsed.customNoCumItems : [],
-            customCumItems: Array.isArray(parsed.customCumItems) ? parsed.customCumItems : [],
+            customNoCumItems,
+            customCumItems,
             chastityTiers: Array.isArray(parsed.chastityTiers) && parsed.chastityTiers.length
                 ? parsed.chastityTiers
                 : JSON.parse(JSON.stringify(defaultChastityTiers))
